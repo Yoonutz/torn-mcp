@@ -1,6 +1,6 @@
 // @license MIT
 import { describe, it, expect } from "vitest";
-import { assessBootstrap, decideExit, DEFAULT_MAX_UNEXPECTED_SKIPS } from "./conformance-gate.mjs";
+import { assessBootstrap, decideExit, userIdFromBasic, DEFAULT_MAX_UNEXPECTED_SKIPS } from "./conformance-gate.mjs";
 
 const base = {
   compileOnly: false,
@@ -22,7 +22,21 @@ describe("assessBootstrap", () => {
     expect(assessBootstrap({ json: {} })).toMatch(/no user id/i);
   });
   it("accepts a normal user/basic response", () => {
-    expect(assessBootstrap({ json: { basic: { id: 1 } } })).toBeNull();
+    // Real v2 shape (UserBasicResponse): the user sits under `profile`.
+    expect(assessBootstrap({ json: { profile: { id: 1, name: "x" } } })).toBeNull();
+  });
+  it("flags the old `basic` key, which /user/basic does not return", () => {
+    expect(assessBootstrap({ json: { basic: { id: 1 } } })).toMatch(/no user id/i);
+  });
+});
+
+describe("userIdFromBasic", () => {
+  it("reads the id from profile", () => {
+    expect(userIdFromBasic({ profile: { id: 2805199 } })).toBe("2805199");
+  });
+  it("returns undefined without an id", () => {
+    expect(userIdFromBasic({})).toBeUndefined();
+    expect(userIdFromBasic(undefined)).toBeUndefined();
   });
 });
 

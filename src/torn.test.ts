@@ -159,10 +159,11 @@ describe("classifyItemId", () => {
 
 describe("paramsHint", () => {
   it("surfaces optional enum params as a filter, eliding long enums", () => {
-    // inventory `cat` has 13 values: the first few are shown, the rest are
-    // counted so the model knows to consult torn_list_endpoints.
+    // inventory `cat` has many values: the first few are shown, the rest are
+    // counted so the model knows to consult torn_list_endpoints. Torn made
+    // `cat` required in OpenAPI 6.23, so it shows under "requires".
     const hint = paramsHint(ENDPOINTS.user.inventory);
-    expect(hint).toMatch(/filter cat=Collectible\|/);
+    expect(hint).toMatch(/(?:requires|filter) cat=Collectible\|/);
     expect(hint).toMatch(/\+\d+ more\)/);
     const shown = hint.match(/cat=(.*?)\|…/)?.[1]?.split("|").length ?? 0;
     expect(shown).toBe(MAX_INLINE_ENUM - 1);

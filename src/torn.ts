@@ -155,14 +155,18 @@ export function validateParams(
 /** Enum values shown inline in a tool description; longer lists are elided. */
 export const MAX_INLINE_ENUM = 6;
 
-export function paramsHint(def: EndpointDef): string {
+export function paramsHint(
+  def: EndpointDef,
+  maxInline: number = MAX_INLINE_ENUM,
+  keepWhole: Readonly<Record<string, string>> = {},
+): string {
   // Short enums are shown whole (the model needs e.g. inventory cat=Drug);
   // long ones are elided and live in full in torn_list_endpoints, so the
   // always-on description stays within client display budgets.
   const fmtEnum = (q: QueryParam): string => {
     const values = q.enum ?? [];
-    if (values.length <= MAX_INLINE_ENUM) return `${q.name}=${values.join("|")}`;
-    const shown = values.slice(0, MAX_INLINE_ENUM - 1);
+    if (values.length <= maxInline || keepWhole[q.name] === values.join("|")) return `${q.name}=${values.join("|")}`;
+    const shown = values.slice(0, Math.max(maxInline - 1, 1));
     return `${q.name}=${shown.join("|")}|…(+${values.length - shown.length} more)`;
   };
   const segs: string[] = [];

@@ -1,5 +1,26 @@
 # Torn OpenAPI change log
 
+## 2026-12-09 - OpenAPI 6.23.1
+
+**OpenAPI version:** 6.16.0 → 6.23.1
+**Endpoints:** 192 → 200 catalog (from 239 → 249 raw operations) - +8 −0 ~13, 179 unchanged
+
+| Category | Endpoints | + Added | − Removed | ~ Changed |
+|----------|-----------|---------|-----------|-----------|
+| user | 75 | +4 | 0 | 7 |
+| faction | 44 | +1 | 0 | 5 |
+| torn | 41 | +1 | 0 | 0 |
+| market | 11 | +2 | 0 | 1 |
+| company | 10 | 0 | 0 | 0 |
+| racing | 8 | 0 | 0 | 0 |
+| forum | 6 | 0 | 0 | 0 |
+| property | 3 | 0 | 0 | 0 |
+| key | 2 | 0 | 0 | 0 |
+| **Total** | **200** | **+8** | **0** | **13** |
+
+**Added:** faction/ochistory, market/itemhistory, market/pointshistory, torn/rankedwartemplates, user/auctionhouse, user/bazaar, user/criminalrecord, user/display
+**Changed (params/enums):** faction/attacks, faction/attacksfull, faction/crimes, faction/revives, faction/revivesFull, market/auctionhouse, user/attacks, user/attacksfull, user/honors, user/inventory, user/medals, user/revives, user/revivesFull
+
 ## 2026-11-16 - OpenAPI 6.16.0
 
 **OpenAPI version:** 6.15.5 → 6.16.0

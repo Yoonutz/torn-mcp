@@ -1,6 +1,6 @@
 # Torn MCP - Roadmap
 
-Current version: **v0.12.8**. Roadmap reflects actual repo state - no drift.
+Current version: **v0.12.9**. Roadmap reflects actual repo state - no drift.
 
 | Phase                                   | Focus                                             | Effort   | Status     |
 | --------------------------------------- | ------------------------------------------------- | -------- | ---------- |
@@ -67,6 +67,8 @@ Tracks shipped fixes and open bugs. New bugs land as ⏳ Proposed; flip to ✅ w
 | `zod` < 4.6.6 (high, memory exhaustion on large constrained collections) | ✅ Fixed | v0.12.6 | Upgraded to zod 4.6.7; `z.record` now names its key type |
 | `body-parser` 2.3.0 (high) and `ip-address` 10.7.2 (moderate), via the MCP SDK | ✅ Fixed | v0.12.6 | Lockfile bump to 2.4.0 and 10.7.6 |
 | CodeQL `js/prototype-pollution-utility`: page merge copied `__proto__` / `constructor` / `prototype` keys, so a crafted payload could change `Object.prototype` | ✅ Fixed | v0.12.7, v0.12.8 | `mergePages` and `mergeObject` skip those keys (v0.12.8: plain `===` checks so CodeQL sees the guard); tests prove `({}).polluted` stays undefined |
+| Weekly conformance failed every run since v0.12.6: the key check read `basic.id`, but `/user/basic` returns the user under `profile` | ✅ Fixed | v0.12.9 | `userIdFromBasic` reads `profile.id`; gate test uses the real response shape |
+| Weekly OpenAPI sync failed since OpenAPI 6.20: `torn_user` description went over 4000 chars, and inventory `cat` became required | ✅ Fixed | v0.12.9 | Tag descriptions shorten summaries and enum lists step by step until they fit; 8 new endpoints from OpenAPI 6.23.1 synced |
 | `picomatch` <= 4.0.7 (high, dev only via vitest) | ⏳ Proposed | - | No patched release exists yet; bump when one ships |
 
 ## ✨ Features
