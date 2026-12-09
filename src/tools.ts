@@ -3,7 +3,7 @@
 // exact tool list a client receives can be asserted in plain Node (tools.test.ts).
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { endpointBadges, paramsHint } from "./torn.js";
+import { endpointBadges, paramsHint, MAX_INLINE_ENUM } from "./torn.js";
 import { ENDPOINTS, TAGS, type EndpointDef, type TornTag } from "./generated/endpoints.js";
 import { textResult, type ToolResult } from "./mcpResult.js";
 import { registerCustomTools } from "./custom/tools.js";
@@ -33,8 +33,21 @@ function tagTitle(tag: TornTag): string {
   return tag === "torn" ? "Torn City Data" : `Torn ${tag.charAt(0).toUpperCase()}${tag.slice(1)} Data`;
 }
 
-/** Longest endpoint summary shown inline; the full text lives in discovery. */
-const SUMMARY_CHARS = 60;
+/**
+ * Longest endpoint summary and most enum values shown inline, tried in order;
+ * the full text lives in discovery. When Torn adds endpoints and a tag no longer
+ * fits the budget, the lines get shorter instead of the description going over it.
+ */
+const COMPACTION_STEPS: { summaryChars: number; maxInline: number }[] = [
+  { summaryChars: 60, maxInline: MAX_INLINE_ENUM },
+  { summaryChars: 48, maxInline: 4 },
+  { summaryChars: 40, maxInline: 3 },
+  { summaryChars: 32, maxInline: 2 },
+  { summaryChars: 24, maxInline: 2 },
+  { summaryChars: 16, maxInline: 2 },
+  // Last resort: endpoint names only; summaries stay in the discovery catalog.
+  { summaryChars: 0, maxInline: 2 },
+];
 
 /** Most selections one batch call takes (one Torn request either way). */
 export const MAX_SELECTIONS = 10;
@@ -64,7 +77,7 @@ function endpointNames(tag: TornTag): [string, ...string[]] {
   return Object.keys(ENDPOINTS[tag]) as [string, ...string[]];
 }
 
-function shortSummary(text: string | undefined): string {
+function shortSummary(text: string | undefined, maxChars: number): string {
   // The header already says "Fetch" and that data is your own by default, so
   // the spec's leading "Get your" and a trailing "information" carry nothing.
   const s = (text ?? "")
@@ -72,11 +85,23 @@ function shortSummary(text: string | undefined): string {
     .trim()
     .replace(/^Get (?:your |my )?(\w)/, (_, c: string) => c.toUpperCase())
     .replace(/ information$/, "");
-  return s.length > SUMMARY_CHARS ? s.slice(0, SUMMARY_CHARS - 1).trimEnd() + "…" : s;
+  return s.length > maxChars ? s.slice(0, maxChars - 1).trimEnd() + "…" : s;
 }
 
-/** Build an authoritative tool description from the spec's real summaries. */
+/**
+ * Build an authoritative tool description from the spec's real summaries, with
+ * the longest summaries that keep it within MAX_DESCRIPTION_CHARS.
+ */
 export function describeTag(tag: TornTag): string {
+  let text = "";
+  for (const step of COMPACTION_STEPS) {
+    text = buildTagDescription(tag, step.summaryChars, step.maxInline);
+    if (text.length <= MAX_DESCRIPTION_CHARS) break;
+  }
+  return text;
+}
+
+function buildTagDescription(tag: TornTag, summaryChars: number, maxInline: number): string {
   const map = ENDPOINTS[tag] as Record<string, EndpointDef>;
   const usedEnums = new Set<string>();
   let usesKeyLevel = false;
@@ -91,7 +116,8 @@ export function describeTag(tag: TornTag): string {
     const idMeaning = def.idSummary ? " [+id]" : "";
     // Return keys are omitted here (they doubled the size of the largest tools)
     // and stay in the discovery catalog.
-    let hint = paramsHint(def);
+    // Common enums stay whole: the legend below spells them out once.
+    let hint = paramsHint(def, maxInline, COMMON_ENUMS);
     for (const [param, values] of Object.entries(COMMON_ENUMS)) {
       const full = `${param}=${values}`;
       if (hint.includes(full)) usedEnums.add(param);
@@ -100,7 +126,8 @@ export function describeTag(tag: TornTag): string {
     // "[key: limited]" -> "[limited]"; the legend says what the tag means.
     const badges = endpointBadges(def).replace("[key: ", "[");
     if (badges !== endpointBadges(def)) usesKeyLevel = true;
-    return `- ${name}${idNote}: ${shortSummary(def.summary)}${idMeaning}${hint}${badges}`;
+    const summary = summaryChars > 0 ? `: ${shortSummary(def.summary, summaryChars)}` : "";
+    return `- ${name}${idNote}${summary}${idMeaning}${hint}${badges}`;
   });
   const enumLegend = [...usedEnums].map((p) => `${p}=${COMMON_ENUMS[p]}`).join(", ");
   return (

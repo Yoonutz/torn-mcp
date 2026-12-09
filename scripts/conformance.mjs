@@ -34,7 +34,7 @@ import { shouldAutoOverride } from "./lib/auto-override.mjs";
 import { SEEDS, PARAM_SEEDS, PARAM_OVERRIDES, DOCUMENTED_SKIPS } from "./lib/conformance-seeds.mjs";
 import { buildMainReport, buildDevReport } from "./lib/conformance-report.mjs";
 import { buildTornUrl, fetchTornJson } from "./lib/conformance-http.mjs";
-import { assessBootstrap, decideExit, MAX_SKIP_SHARE } from "./lib/conformance-gate.mjs";
+import { assessBootstrap, decideExit, userIdFromBasic, MAX_SKIP_SHARE } from "./lib/conformance-gate.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const spec = JSON.parse(readFileSync(join(root, "openapi.json"), "utf8"));
@@ -231,7 +231,7 @@ async function bootstrap() {
   const profile = (await tornGet("/user/profile", {})).json;
   const job = (await tornGet("/user/job", {})).json;
   ctx = {
-    userId: basic?.basic?.id != null ? String(basic.basic.id) : undefined,
+    userId: userIdFromBasic(basic),
     factionId: profile?.profile?.faction_id ? String(profile.profile.faction_id) : undefined,
     companyId: job?.job?.company_id != null ? String(job.job.company_id) : undefined,
   };

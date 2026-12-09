@@ -12,12 +12,21 @@ export const DEFAULT_MAX_UNEXPECTED_SKIPS = 5;
 export const MAX_SKIP_SHARE = 0.5;
 
 /**
+ * The test key's user id from a `/user/basic` body. Torn v2 returns the user
+ * under `profile` (UserBasicResponse), not under `basic`.
+ */
+export function userIdFromBasic(json) {
+  const id = json?.profile?.id;
+  return id != null ? String(id) : undefined;
+}
+
+/**
  * Check the first call of a live run (`/user/basic`). Returns why the test key
  * cannot be used, or null when it works.
  */
 export function assessBootstrap(res) {
   if (res?.err) return `test key rejected on /user/basic: ${res.err}`;
-  if (res?.json?.basic?.id == null) return "test key returned no user id on /user/basic";
+  if (userIdFromBasic(res?.json) == null) return "test key returned no user id on /user/basic";
   return null;
 }
 

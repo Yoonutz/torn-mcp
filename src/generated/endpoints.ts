@@ -103,11 +103,22 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\nIt's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
           "enum": [
             "incoming",
             "outgoing",
             "idFilter"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps.",
+          "enum": [
+            "timestamp",
+            "id"
           ]
         },
         {
@@ -196,11 +207,22 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\nIt's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
           "enum": [
             "incoming",
             "outgoing",
             "idFilter"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps.",
+          "enum": [
+            "timestamp",
+            "id"
           ]
         },
         {
@@ -268,6 +290,87 @@ export const ENDPOINTS = {
       ],
       "path": "/user/attacksfull"
     },
+    "auctionhouse": {
+      "requiresId": false,
+      "summary": "Get your auction house listings",
+      "description": "Requires Limited, Full or Custom key with sensitive data enabled. <br>Returns your item listings ordered by their end time.",
+      "keyLevel": "limited",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Listings category, defaults to all",
+          "enum": [
+            "all",
+            "ongoing",
+            "complete"
+          ]
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Sorted by the greatest timestamps",
+          "enum": [
+            "DESC",
+            "ASC"
+          ]
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "description": "Timestamp that sets the lower limit for the data returned. Data returned will be after this time"
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "description": "Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time"
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "auctionhouse",
+          "type": "array",
+          "fields": [
+            "id",
+            "buyer",
+            "timestamp",
+            "price",
+            "bids",
+            "item"
+          ]
+        }
+      ],
+      "path": "/user/auctionhouse"
+    },
     "bars": {
       "requiresId": false,
       "summary": "Get your bars information",
@@ -304,6 +407,98 @@ export const ENDPOINTS = {
         }
       ],
       "path": "/user/bars"
+    },
+    "bazaar": {
+      "requiresId": false,
+      "summary": "Get your bazaar",
+      "description": "Requires Limited, Full or Custom key with sensitive data enabled. <br>Item details are included only for the Primary, Secondary, Melee and Defensive categories. <br>The All category returns every item unless a limit is given. <br>Identical items are grouped into one row with their uids listed; limit and offset count individual items.",
+      "keyLevel": "limited",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Items category, defaults to All",
+          "enum": [
+            "All",
+            "Alcohol",
+            "Artifact",
+            "Booster",
+            "Candy",
+            "Car",
+            "Clothing",
+            "Collectible",
+            "Defensive",
+            "Drug",
+            "Energy Drink",
+            "Enhancer",
+            "Flower",
+            "Jewelry",
+            "Material",
+            "Medical",
+            "Melee",
+            "Other",
+            "Plushie",
+            "Primary",
+            "Secondary",
+            "Special",
+            "Supply Pack",
+            "Temporary",
+            "Tool"
+          ]
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Sort by item name",
+          "enum": [
+            "DESC",
+            "ASC"
+          ]
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "bazaar",
+          "type": "object",
+          "fields": [
+            "exists",
+            "is_open",
+            "items"
+          ]
+        }
+      ],
+      "path": "/user/bazaar"
     },
     "basic": {
       "requiresId": false,
@@ -400,7 +595,7 @@ export const ENDPOINTS = {
     "bounties": {
       "requiresId": false,
       "summary": "Get bounties placed on you",
-      "description": "<b>Globally cached selection.</b><br><br>Requires public access key. <br>",
+      "description": "<b>Globally cached selection (5 minutes).</b><br><br>Requires public access key. <br>",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -637,6 +832,43 @@ export const ENDPOINTS = {
         "description": "Crime id"
       }
     },
+    "criminalrecord": {
+      "requiresId": false,
+      "summary": "Get your criminal record",
+      "description": "Requires public access key. <br>UserCriminalRecordV1 is returned only for players who have not yet migrated to Crimes 2.0.",
+      "keyLevel": "public",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "criminalrecord",
+          "type": "oneOf"
+        }
+      ],
+      "path": "/user/criminalrecord",
+      "idPath": "/user/{id}/criminalrecord",
+      "idParam": {
+        "name": "id",
+        "type": "integer|string",
+        "description": "User id or user discord id"
+      },
+      "idSummary": "Get criminal record for a specific player"
+    },
     "discord": {
       "requiresId": false,
       "summary": "Get your discord information",
@@ -677,6 +909,103 @@ export const ENDPOINTS = {
         "description": "User id or user discord id"
       },
       "idSummary": "Get discord information for a specific user"
+    },
+    "display": {
+      "requiresId": false,
+      "summary": "Get your display case",
+      "description": "Requires public access key. <br>Item details are included only for the Primary, Secondary, Melee and Defensive categories. <br>The All category returns every item unless a limit is given. <br>Identical items are grouped into one row with their uids listed; limit and offset count individual items.",
+      "keyLevel": "public",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Items category, defaults to All",
+          "enum": [
+            "All",
+            "Alcohol",
+            "Artifact",
+            "Booster",
+            "Candy",
+            "Car",
+            "Clothing",
+            "Collectible",
+            "Defensive",
+            "Drug",
+            "Energy Drink",
+            "Enhancer",
+            "Flower",
+            "Jewelry",
+            "Material",
+            "Medical",
+            "Melee",
+            "Other",
+            "Plushie",
+            "Primary",
+            "Secondary",
+            "Special",
+            "Supply Pack",
+            "Temporary",
+            "Tool"
+          ]
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Sort by item name",
+          "enum": [
+            "DESC",
+            "ASC"
+          ]
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "display",
+          "type": "object",
+          "fields": [
+            "items"
+          ]
+        }
+      ],
+      "path": "/user/display",
+      "idPath": "/user/{id}/display",
+      "idParam": {
+        "name": "id",
+        "type": "integer|string",
+        "description": "User id or user discord id"
+      },
+      "idSummary": "Get display case for a specific player"
     },
     "education": {
       "requiresId": false,
@@ -1219,7 +1548,7 @@ export const ENDPOINTS = {
       "requiresId": false,
       "summary": "Get your currently active gym",
       "description": "Requires minimal access key. <br>",
-      "keyLevel": "public",
+      "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
         {
@@ -1340,11 +1669,40 @@ export const ENDPOINTS = {
     },
     "honors": {
       "requiresId": false,
-      "summary": "Get your achieved honors",
-      "description": "Requires minimal access key. <br>",
+      "summary": "Get your honors",
+      "description": "Requires minimal access key. <br>By default (category 'all'), only your achieved honors are returned as 'UserHonorsResponse'. <br>When a specific category is requested, all honors of that category are returned as 'UserHonorsDetailedResponse', including the ones you have not achieved yet. <br>The 'latest' category returns your 36 most recently achieved honors.",
       "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Honors category, defaults to all",
+          "enum": [
+            "all",
+            "latest",
+            "attacking",
+            "camo",
+            "weapons",
+            "education",
+            "crimes",
+            "drugs",
+            "jail",
+            "hospital",
+            "travel",
+            "gym",
+            "level",
+            "competitions",
+            "money",
+            "items",
+            "commitment",
+            "casino",
+            "missions",
+            "misc"
+          ]
+        },
         {
           "name": "timestamp",
           "in": "query",
@@ -1360,16 +1718,7 @@ export const ENDPOINTS = {
           "description": "Comment for your tool/service/bot/website to be visible in the logs."
         }
       ],
-      "returns": [
-        {
-          "name": "honors",
-          "type": "array",
-          "fields": [
-            "id",
-            "timestamp"
-          ]
-        }
-      ],
+      "selectionBased": true,
       "path": "/user/honors"
     },
     "icons": {
@@ -1419,7 +1768,7 @@ export const ENDPOINTS = {
         {
           "name": "cat",
           "in": "query",
-          "required": false,
+          "required": true,
           "type": "enum",
           "description": "Items category",
           "enum": [
@@ -1538,7 +1887,7 @@ export const ENDPOINTS = {
       "requiresId": false,
       "summary": "Get your information about available item mods",
       "description": "Requires minimal access key. <br>",
-      "keyLevel": "public",
+      "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
         {
@@ -1850,11 +2199,29 @@ export const ENDPOINTS = {
     },
     "medals": {
       "requiresId": false,
-      "summary": "Get all your achieved medals",
-      "description": "Requires public access key. <br>",
+      "summary": "Get your medals",
+      "description": "Requires public access key. <br>By default (category 'all'), only your achieved medals are returned as 'UserMedalsResponse'. <br>When a specific category is requested, all medals of that category are returned as 'UserMedalsDetailedResponse', including the ones you have not achieved yet, with your progress towards them. This requires a minimal access key. <br>The 'latest' category returns your 30 most recently achieved medals.",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Medals category, defaults to all",
+          "enum": [
+            "all",
+            "latest",
+            "general",
+            "attacking",
+            "crimes",
+            "commitment",
+            "rank",
+            "level",
+            "networth"
+          ]
+        },
         {
           "name": "timestamp",
           "in": "query",
@@ -1870,6 +2237,8 @@ export const ENDPOINTS = {
           "description": "Comment for your tool/service/bot/website to be visible in the logs."
         }
       ],
+      "selectionBased": true,
+      "path": "/user/medals",
       "returns": [
         {
           "name": "medals",
@@ -1880,13 +2249,28 @@ export const ENDPOINTS = {
           ]
         }
       ],
-      "path": "/user/medals",
       "idPath": "/user/{id}/medals",
       "idParam": {
         "name": "id",
         "type": "integer|string",
         "description": "User id or user discord id"
       },
+      "idQuery": [
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
       "idSummary": "Get medals achieved by a specific player"
     },
     "merits": {
@@ -2120,7 +2504,7 @@ export const ENDPOINTS = {
     "networth": {
       "requiresId": false,
       "summary": "Get your networth",
-      "description": "Requires limited access key. <br>",
+      "description": "<b>Cached selection (15 minutes).</b><br><br>Requires limited access key. <br>",
       "keyLevel": "limited",
       "stability": "Stable",
       "query": [
@@ -2158,7 +2542,7 @@ export const ENDPOINTS = {
     "newmessages": {
       "requiresId": false,
       "summary": "Get your unseen messages",
-      "description": "Requires limited access key. <br>This selection is cached for 1 hour.",
+      "description": "Requires limited access key. <br>",
       "keyLevel": "limited",
       "stability": "Stable",
       "query": [
@@ -2308,7 +2692,7 @@ export const ENDPOINTS = {
       "requiresId": false,
       "summary": "Get your current perks",
       "description": "Requires minimal access key. <br>",
-      "keyLevel": "public",
+      "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
         {
@@ -2987,7 +3371,7 @@ export const ENDPOINTS = {
     "properties": {
       "requiresId": false,
       "summary": "Get your own properties",
-      "description": "Requires public access key. <br>Extended responses are available when requesting the data with Limited or higher access keys. <br>Responses are cached for an hour unless requesting your own or your spouse's properties with a Limited or higher access key.",
+      "description": "<b>Cached selection (1 hour).</b><br><br>Requires public access key. <br>Extended responses are available when requesting the data with Limited or higher access keys. <br>The cache is skipped when requesting your own or your spouse's properties with a Limited or higher access key.",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -2996,7 +3380,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "enum",
-          "description": "It's possible to use this query parameter to filter properties by the key owner or their spouse.",
+          "description": "It's possible to use this query parameter to filter properties to those owned by the requested user or by their spouse.",
           "enum": [
             "ownedByUser",
             "ownedBySpouse"
@@ -3338,8 +3722,8 @@ export const ENDPOINTS = {
     "revives": {
       "requiresId": false,
       "summary": "Get your detailed revives",
-      "description": "Requires limited access key. <br>",
-      "keyLevel": "limited",
+      "description": "Requires minimal access key. <br>",
+      "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
         {
@@ -3347,11 +3731,22 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\nIt's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
           "enum": [
             "incoming",
             "outgoing",
             "idFilter"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps.",
+          "enum": [
+            "timestamp",
+            "id"
           ]
         },
         {
@@ -3430,8 +3825,8 @@ export const ENDPOINTS = {
     "revivesFull": {
       "requiresId": false,
       "summary": "Get your simplified revives",
-      "description": "Requires limited access key. <br>",
-      "keyLevel": "limited",
+      "description": "Requires minimal access key. <br>",
+      "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
         {
@@ -3439,11 +3834,22 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\nIt's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
           "enum": [
             "incoming",
             "outgoing",
             "idFilter"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps.",
+          "enum": [
+            "timestamp",
+            "id"
           ]
         },
         {
@@ -4128,11 +4534,22 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\nIt's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
           "enum": [
             "incoming",
             "outgoing",
             "idFilter"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps.",
+          "enum": [
+            "timestamp",
+            "id"
           ]
         },
         {
@@ -4221,11 +4638,22 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\nIt's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
           "enum": [
             "incoming",
             "outgoing",
             "idFilter"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps.",
+          "enum": [
+            "timestamp",
+            "id"
           ]
         },
         {
@@ -4716,11 +5144,24 @@ export const ENDPOINTS = {
           ]
         },
         {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. If not specified, the field will default to the category sorting as described above.",
+          "enum": [
+            "created_at",
+            "executed_at",
+            "ready_at",
+            "expired_at"
+          ]
+        },
+        {
           "name": "filters",
           "in": "query",
           "required": false,
           "type": "enum",
-          "description": "It's possible to set this parameter to specify a field used for the sort, from & to query parameters. If not specified, the field will default to the category sorting as described above.",
+          "description": "Replaced with 'sortby' query parameter. Will be removed on 1st of July 2027.",
           "enum": [
             "created_at",
             "executed_at",
@@ -4930,7 +5371,10 @@ export const ENDPOINTS = {
             "headline",
             "link",
             "type",
-            "importance"
+            "importance",
+            "start_at",
+            "end_at",
+            "has_countdown"
           ]
         }
       ],
@@ -5210,6 +5654,56 @@ export const ENDPOINTS = {
       ],
       "path": "/faction/news"
     },
+    "ochistory": {
+      "requiresId": true,
+      "summary": "Get the history of a specific organized crime",
+      "description": "Requires limited access key with faction API access permissions. <br>Only available for organized crimes of your current faction. Entries are ordered from newest to oldest, limited to the latest 500.<br> The 'details' field depends on the 'action':\n * 'Joined', 'Left' & 'Kicked' return 'FactionOcHistoryRoleDetails'.\n * 'RoleChanged' returns 'FactionOcHistoryRoleChangeDetails'.\n * 'Spawned' returns 'FactionOcHistorySpawnDetails'.\n * 'ItemUsed' & 'ItemLost' return 'FactionOcHistoryItem'.\n * 'Jailed' & 'Hospitalized' return 'FactionOcHistoryPunishmentDetails'.\n * 'Injured' returns 'FactionOcHistoryInjuryDetails'.\n * 'Payout' returns 'FactionOcHistoryPayoutDetails'.\n * 'PayoutReceived' returns 'FactionOcHistoryPayoutReceivedDetails'.\n * 'Completed', 'Failed' & 'Expired' return null.",
+      "keyLevel": "limited",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "striptags",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Determines if fields include HTML or not ('Hospitalized by <a href=...>user</a>' vs 'Hospitalized by user').",
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "ochistory",
+          "type": "object",
+          "fields": [
+            "crime_id",
+            "history"
+          ]
+        }
+      ],
+      "idPath": "/faction/{crimeId}/ochistory",
+      "idParam": {
+        "name": "crimeId",
+        "type": "integer",
+        "description": "Crime id"
+      }
+    },
     "positions": {
       "requiresId": false,
       "summary": "Get your faction's positions details",
@@ -5465,6 +5959,7 @@ export const ENDPOINTS = {
           "name": "rankedwars",
           "type": "array",
           "fields": [
+            "template",
             "id",
             "start",
             "end",
@@ -5543,6 +6038,7 @@ export const ENDPOINTS = {
             "end",
             "winner",
             "forfeit",
+            "template",
             "factions"
           ]
         }
@@ -5644,8 +6140,8 @@ export const ENDPOINTS = {
     "revives": {
       "requiresId": false,
       "summary": "Get your faction's detailed revives",
-      "description": "Requires limited access key with faction API access permissions. <br>",
-      "keyLevel": "limited",
+      "description": "Requires minimal access key with faction API access permissions. <br>",
+      "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
         {
@@ -5653,11 +6149,22 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\nIt's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
           "enum": [
             "incoming",
             "outgoing",
             "idFilter"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps.",
+          "enum": [
+            "timestamp",
+            "id"
           ]
         },
         {
@@ -5736,8 +6243,8 @@ export const ENDPOINTS = {
     "revivesFull": {
       "requiresId": false,
       "summary": "Get your faction's simplified revives",
-      "description": "Requires limited access key with faction API access permissions. <br>",
-      "keyLevel": "limited",
+      "description": "Requires minimal access key with faction API access permissions. <br>",
+      "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
         {
@@ -5745,11 +6252,22 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\nIt's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
           "enum": [
             "incoming",
             "outgoing",
             "idFilter"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps.",
+          "enum": [
+            "timestamp",
+            "id"
           ]
         },
         {
@@ -6422,6 +6940,7 @@ export const ENDPOINTS = {
           "name": "warfareranked",
           "type": "array",
           "fields": [
+            "template",
             "id",
             "start",
             "end",
@@ -6877,7 +7396,7 @@ export const ENDPOINTS = {
     "companies": {
       "requiresId": true,
       "summary": "Get a list of companies for a specific company type",
-      "description": "Requires public access key. <br>",
+      "description": "<b>Globally cached selection (1 hour).</b><br><br>Requires public access key. <br>",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -7633,7 +8152,7 @@ export const ENDPOINTS = {
     "auctionhouselisting": {
       "requiresId": true,
       "summary": "Get specific item auction house listings",
-      "description": "Requires public access key. <br>",
+      "description": "<b>Globally cached selection (15 minutes, ongoing listings only).</b><br><br>Requires public access key. <br>Ongoing listings are returned from the cached and delayed ongoing listings.",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -7678,10 +8197,21 @@ export const ENDPOINTS = {
     "auctionhouse": {
       "requiresId": false,
       "summary": "Get auction house listings",
-      "description": "Requires public access key. <br>",
+      "description": "<b>Globally cached selection (15 minutes, ongoing listings only).</b><br><br>Requires public access key. <br>Ongoing listings are cached and delayed; auctionhouse_timestamp and auctionhouse_delay are returned only for the ongoing category. <br>Listings are sorted by their end time: complete listings descending by default, ongoing listings ascending by default.",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Listings category, defaults to complete",
+          "enum": [
+            "complete",
+            "ongoing"
+          ]
+        },
         {
           "name": "limit",
           "in": "query",
@@ -7741,6 +8271,14 @@ export const ENDPOINTS = {
             "bids",
             "item"
           ]
+        },
+        {
+          "name": "auctionhouse_timestamp",
+          "type": "integer"
+        },
+        {
+          "name": "auctionhouse_delay",
+          "type": "integer"
         }
       ],
       "idPath": "/market/{id}/auctionhouse",
@@ -7844,7 +8382,7 @@ export const ENDPOINTS = {
     "itemmarket": {
       "requiresId": true,
       "summary": "Get item market listings",
-      "description": "<b>Globally cached selection.</b><br><br>Requires public access key. <br>",
+      "description": "<b>Globally cached selection (1 hour).</b><br><br>Requires public access key. <br>",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -7974,10 +8512,81 @@ export const ENDPOINTS = {
         "description": "Item id"
       }
     },
+    "itemhistory": {
+      "requiresId": true,
+      "summary": "Get item price and circulation history",
+      "description": "Requires public access key. <br>Returns the daily average sale price and circulation of an item, one entry per day, as used for the item value and circulation graphs.",
+      "keyLevel": "public",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Sorted by the greatest timestamps",
+          "enum": [
+            "DESC",
+            "ASC"
+          ]
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "description": "Timestamp that sets the lower limit for the data returned. Data returned will be after this time"
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "description": "Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time"
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "itemhistory",
+          "type": "array",
+          "fields": [
+            "timestamp",
+            "price",
+            "circulation"
+          ]
+        }
+      ],
+      "idPath": "/market/{id}/itemhistory",
+      "idParam": {
+        "name": "id",
+        "type": "integer",
+        "description": "Item id"
+      }
+    },
     "properties": {
       "requiresId": true,
       "summary": "Get properties market listings",
-      "description": "<b>Globally cached selection.</b><br><br>Requires public access key. <br>",
+      "description": "<b>Globally cached selection (1 hour).</b><br><br>Requires public access key. <br>",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -8080,10 +8689,76 @@ export const ENDPOINTS = {
       ],
       "path": "/market/pointsmarket"
     },
+    "pointshistory": {
+      "requiresId": false,
+      "summary": "Get points price and circulation history",
+      "description": "Requires public access key. <br>Returns the daily average points market price and the total points in circulation, one entry per day, as used for the points price graph.",
+      "keyLevel": "public",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Sorted by the greatest timestamps",
+          "enum": [
+            "DESC",
+            "ASC"
+          ]
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "description": "Timestamp that sets the lower limit for the data returned. Data returned will be after this time"
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "description": "Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time"
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "pointshistory",
+          "type": "array",
+          "fields": [
+            "timestamp",
+            "price",
+            "circulation"
+          ]
+        }
+      ],
+      "path": "/market/pointshistory"
+    },
     "rentals": {
       "requiresId": true,
       "summary": "Get properties rental listings",
-      "description": "<b>Globally cached selection.</b><br><br>Requires public access key. <br>",
+      "description": "<b>Globally cached selection (1 hour).</b><br><br>Requires public access key. <br>",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -8297,7 +8972,7 @@ export const ENDPOINTS = {
     "races": {
       "requiresId": false,
       "summary": "Get races",
-      "description": "Requires public access key. <br>Returns a list of races, ordered by race start timestamp. <br>The 'available' category returns races which have not started yet and can still be joined; 'from' and 'to' are ignored for this category.",
+      "description": "Requires public access key. <br>Returns a list of races, ordered by race start timestamp. <br>The 'available' category returns only custom races which have not started yet and can still be joined; 'from' and 'to' are ignored for this category.",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -8616,7 +9291,6 @@ export const ENDPOINTS = {
             "modifications",
             "staff",
             "used_by",
-            "status",
             "rented_by"
           ]
         }
@@ -8796,7 +9470,7 @@ export const ENDPOINTS = {
     "bounties": {
       "requiresId": false,
       "summary": "Get bounties",
-      "description": "<b>Globally cached selection.</b><br><br>Requires public key. <br>",
+      "description": "<b>Globally cached selection (5 minutes).</b><br><br>Requires public key. <br>",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -9327,8 +10001,8 @@ export const ENDPOINTS = {
     "halloween": {
       "requiresId": false,
       "summary": "Get Halloween basket upgrades",
-      "description": "Requires minimal access key. <br>Returns the list of available Halloween basket upgrades with their benefits, treats cost and unlock requirement.",
-      "keyLevel": "minimal",
+      "description": "Requires public access key. <br>Returns the list of available Halloween basket upgrades with their benefits, treats cost and unlock requirement.",
+      "keyLevel": "public",
       "stability": "Stable",
       "query": [
         {
@@ -9399,7 +10073,10 @@ export const ENDPOINTS = {
             "headline",
             "link",
             "type",
-            "importance"
+            "importance",
+            "start_at",
+            "end_at",
+            "has_countdown"
           ]
         }
       ],
@@ -10141,6 +10818,40 @@ export const ENDPOINTS = {
         }
       ],
       "path": "/torn/properties"
+    },
+    "rankedwartemplates": {
+      "requiresId": false,
+      "summary": "Get all ranked war modes and rules",
+      "description": "Requires public access key. <br>Lists every mode and special rule a ranked war can have. The names match the 'mode' and 'rules' values of the 'template' object returned by the faction ranked war selections.",
+      "keyLevel": "public",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "rankedwartemplates",
+          "type": "object",
+          "fields": [
+            "modes",
+            "rules"
+          ]
+        }
+      ],
+      "path": "/torn/rankedwartemplates"
     },
     "rockpaperscissors": {
       "requiresId": false,
