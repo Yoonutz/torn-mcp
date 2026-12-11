@@ -3,7 +3,7 @@
     "info": {
         "title": "Torn API",
         "description": "\n * The development of Torn's API v2 is still ongoing.\n * Unlike API v1, API v2 accepts both selections and IDs as path and query parameters.\n * If any discrepancies or errors are found, please submit a [bug report](https://www.torn.com/forums.php#/p=forums&f=19&b=0&a=0) on the Torn Forums.\n * Every response is cached for 29 seconds: per key owner in the User, Faction and Company sections, and for all keys in the Torn, Market and Property sections. Pass a different 'timestamp' value to bypass this cache. Selections with a longer cache state it in their description.\n * Error responses are returned with status 200 by default. Send the 'X-Http-Status-Codes: true' request header to receive them with the matching HTTP status code instead (400, 401, 403, 404, 409, 429, 500 or 503); the response body is the same either way. The non-200 responses listed for each endpoint only apply when this header is sent. Every endpoint lists the same errors for each status ('ApiError400', 'ApiError401', ...), since a request combining several selections can return an error from any of them.\n * In case you're using bots to check for changes on openapi.json file, make sure to specificy a custom user-agent header - CloudFlare sometimes prevents requests from default user-agents.\n * If selections remain unaltered, they will default to the API v1 version.",
-        "version": "6.23.1"
+        "version": "6.24.1"
     },
     "servers": [
         {
@@ -5740,7 +5740,7 @@
                     "User"
                 ],
                 "summary": "Search users by name or other criteria",
-                "description": "Requires public access key. <br>This selection is standalone and cannot be used together with other selections.<br>It's always limited to return just 25 records.",
+                "description": "Requires public access key. <br>This selection is standalone and cannot be used together with other selections.<br>It's always limited to return just 25 records.<br>Limited to 20 searches per minute per player; error 5 is returned once the limit is reached.",
                 "operationId": "getUsersSearch",
                 "parameters": [
                     {
@@ -12484,6 +12484,98 @@
                 "x-stability": "Stable"
             }
         },
+        "/forum/search": {
+            "get": {
+                "tags": [
+                    "Forum"
+                ],
+                "summary": "Search forum posts",
+                "description": "Requires public access key. <br>Searches the publicly available forum categories the same way the forum search does and returns 20 posts per page, newest first. <br>Use the 'prev' and 'next' links in '_metadata' to move between pages; 'total' is counted on the first page and carried over by these links. <br>This selection is standalone and cannot be used together with other selections. <br>Limited to 20 searches per minute per player; error 5 is returned once the limit is reached. <br>The 'name' parameter is the search text. It supports the forum search syntax: '+word' (required), '-word' (excluded) and quoted phrases. <br>The 'target' parameter limits the search to posts of one player ID. <br>The 'cat' parameter limits the search to one forum category ID. <br>Examples:\n * `name=test` - posts containing 'test'.\n * `name=test&target=1` - posts by player 1 containing 'test'.\n * `name=test&target=1&filters=titles` - threads by player 1 with 'test' in the title.\n * `name=+test -bug` - posts containing 'test' but not 'bug'.\n * `name=\"test server\"` - posts containing the exact phrase 'test server'.",
+                "operationId": "searchForumPosts",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/ApiName"
+                    },
+                    {
+                        "$ref": "#/components/parameters/ApiTarget"
+                    },
+                    {
+                        "$ref": "#/components/parameters/ApiForumSearchFilter"
+                    },
+                    {
+                        "name": "cat",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/ForumId"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/ApiStripTagsTrue"
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "Opaque cursor from the pagination links.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/ApiTimestamp"
+                    },
+                    {
+                        "$ref": "#/components/parameters/ApiComment"
+                    },
+                    {
+                        "$ref": "#/components/parameters/ApiKeyPublic"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForumSearchResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Error400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Error401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Error403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Error404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Error409"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Error429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Error500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Error503"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ],
+                "x-stability": "Unstable"
+            }
+        },
         "/forum/{threadId}/thread": {
             "get": {
                 "tags": [
@@ -12933,6 +13025,9 @@
                                         },
                                         {
                                             "$ref": "#/components/schemas/ForumPostsResponse"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ForumSearchResponse"
                                         },
                                         {
                                             "$ref": "#/components/schemas/ForumLookupResponse"
@@ -37896,7 +37991,8 @@
             "FactionCrimeRewardItem": {
                 "required": [
                     "id",
-                    "quantity"
+                    "quantity",
+                    "uids"
                 ],
                 "properties": {
                     "id": {
@@ -37905,6 +38001,12 @@
                     "quantity": {
                         "type": "integer",
                         "format": "int32"
+                    },
+                    "uids": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ItemUid"
+                        }
                     }
                 },
                 "type": "object"
@@ -40341,6 +40443,46 @@
                 },
                 "type": "object"
             },
+            "ForumSearchPost": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ForumPost"
+                    },
+                    {
+                        "required": [
+                            "thread_title",
+                            "forum_id"
+                        ],
+                        "properties": {
+                            "thread_title": {
+                                "type": "string"
+                            },
+                            "forum_id": {
+                                "$ref": "#/components/schemas/ForumId"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ForumSearchResponse": {
+                "required": [
+                    "search",
+                    "_metadata"
+                ],
+                "properties": {
+                    "search": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ForumSearchPost"
+                        }
+                    },
+                    "_metadata": {
+                        "$ref": "#/components/schemas/RequestMetadataWithLinksAndTotal"
+                    }
+                },
+                "type": "object"
+            },
             "ForumSelectionName": {
                 "oneOf": [
                     {
@@ -40348,6 +40490,7 @@
                         "enum": [
                             "categories",
                             "posts",
+                            "search",
                             "thread",
                             "threads",
                             "lookup",
@@ -40373,6 +40516,36 @@
                 },
                 "type": "object"
             },
+            "KeyLogParameterNameEnum": {
+                "type": "string",
+                "enum": [
+                    "bonus",
+                    "cache",
+                    "cat",
+                    "cursor",
+                    "filters",
+                    "from",
+                    "id",
+                    "ids",
+                    "legacy",
+                    "limit",
+                    "log",
+                    "name",
+                    "nanostamp",
+                    "offset",
+                    "report",
+                    "sort",
+                    "sortby",
+                    "stat",
+                    "striptags",
+                    "stripTags",
+                    "target",
+                    "test",
+                    "timestamp",
+                    "to",
+                    "type"
+                ]
+            },
             "KeyLogResponse": {
                 "required": [
                     "log"
@@ -40386,7 +40559,9 @@
                                 "type",
                                 "selections",
                                 "id",
-                                "ip"
+                                "ip",
+                                "parameters",
+                                "is_cached"
                             ],
                             "properties": {
                                 "timestamp": {
@@ -40425,6 +40600,27 @@
                                 },
                                 "ip": {
                                     "type": "string"
+                                },
+                                "parameters": {
+                                    "type": "array",
+                                    "items": {
+                                        "required": [
+                                            "name",
+                                            "value"
+                                        ],
+                                        "properties": {
+                                            "name": {
+                                                "$ref": "#/components/schemas/KeyLogParameterNameEnum"
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "is_cached": {
+                                    "type": "boolean"
                                 }
                             },
                             "type": "object"
@@ -46764,6 +46960,23 @@
                 "required": false,
                 "schema": {
                     "type": "string"
+                }
+            },
+            "ApiForumSearchFilter": {
+                "name": "filters",
+                "in": "query",
+                "description": "Which posts to search. Default is 'all'.",
+                "required": false,
+                "schema": {
+                    "type": "string",
+                    "default": "all",
+                    "enum": [
+                        "all",
+                        "titles",
+                        "original_posts",
+                        "replies",
+                        "polls"
+                    ]
                 }
             },
             "ApiName": {

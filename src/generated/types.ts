@@ -1627,7 +1627,7 @@ export interface paths {
         };
         /**
          * Search users by name or other criteria
-         * @description Requires public access key. <br>This selection is standalone and cannot be used together with other selections.<br>It's always limited to return just 25 records.
+         * @description Requires public access key. <br>This selection is standalone and cannot be used together with other selections.<br>It's always limited to return just 25 records.<br>Limited to 20 searches per minute per player; error 5 is returned once the limit is reached.
          */
         get: operations["getUsersSearch"];
         put?: never;
@@ -3308,6 +3308,31 @@ export interface paths {
          * @description Requires public access key. <br>Returns 20 posts per page for a specific thread. <br> By default, it uses 'offset', but it's possible to filter posts with 'from' & 'to' parameters.
          */
         get: operations["getForumThreadPosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forum/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search forum posts
+         * @description Requires public access key. <br>Searches the publicly available forum categories the same way the forum search does and returns 20 posts per page, newest first. <br>Use the 'prev' and 'next' links in '_metadata' to move between pages; 'total' is counted on the first page and carried over by these links. <br>This selection is standalone and cannot be used together with other selections. <br>Limited to 20 searches per minute per player; error 5 is returned once the limit is reached. <br>The 'name' parameter is the search text. It supports the forum search syntax: '+word' (required), '-word' (excluded) and quoted phrases. <br>The 'target' parameter limits the search to posts of one player ID. <br>The 'cat' parameter limits the search to one forum category ID. <br>Examples:
+         *      * `name=test` - posts containing 'test'.
+         *      * `name=test&target=1` - posts by player 1 containing 'test'.
+         *      * `name=test&target=1&filters=titles` - threads by player 1 with 'test' in the title.
+         *      * `name=+test -bug` - posts containing 'test' but not 'bug'.
+         *      * `name="test server"` - posts containing the exact phrase 'test server'.
+         */
+        get: operations["searchForumPosts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9079,6 +9104,7 @@ export interface components {
             id: components["schemas"]["ItemId"];
             /** Format: int32 */
             quantity: number;
+            uids: components["schemas"]["ItemUid"][];
         };
         FactionCrimeRewardPayout: {
             type: components["schemas"]["FactionOrganizedCrimePayoutType"];
@@ -9697,10 +9723,20 @@ export interface components {
             posts: components["schemas"]["ForumPost"][];
             _metadata: components["schemas"]["RequestMetadataWithLinks"];
         };
-        ForumSelectionName: ("categories" | "posts" | "thread" | "threads" | "lookup" | "timestamp") | string;
+        ForumSearchPost: components["schemas"]["ForumPost"] & {
+            thread_title: string;
+            forum_id: components["schemas"]["ForumId"];
+        };
+        ForumSearchResponse: {
+            search: components["schemas"]["ForumSearchPost"][];
+            _metadata: components["schemas"]["RequestMetadataWithLinksAndTotal"];
+        };
+        ForumSelectionName: ("categories" | "posts" | "search" | "thread" | "threads" | "lookup" | "timestamp") | string;
         ForumLookupResponse: {
             selections: components["schemas"]["ForumSelectionName"][];
         };
+        /** @enum {string} */
+        KeyLogParameterNameEnum: "bonus" | "cache" | "cat" | "cursor" | "filters" | "from" | "id" | "ids" | "legacy" | "limit" | "log" | "name" | "nanostamp" | "offset" | "report" | "sort" | "sortby" | "stat" | "striptags" | "stripTags" | "target" | "test" | "timestamp" | "to" | "type";
         KeyLogResponse: {
             log: {
                 /** Format: int32 */
@@ -9710,6 +9746,11 @@ export interface components {
                 id: number | string | null;
                 comment?: string | null;
                 ip: string;
+                parameters: {
+                    name: components["schemas"]["KeyLogParameterNameEnum"];
+                    value: string;
+                }[];
+                is_cached: boolean;
             }[];
         };
         KeyInfoAvailableLog: {
@@ -11454,6 +11495,8 @@ export interface components {
         ApiFactionSearchFilter: (("destroyed" | "notDestroyed" | "recruiting" | "notRecruiting") | string)[];
         /** @description Comment for your tool/service/bot/website to be visible in the logs. */
         ApiComment: string;
+        /** @description Which posts to search. Default is 'all'. */
+        ApiForumSearchFilter: "all" | "titles" | "original_posts" | "replies" | "polls";
         /** @description Name to search for. */
         ApiName: string;
         ApiLimit20: number;
@@ -17925,6 +17968,51 @@ export interface operations {
             503: components["responses"]["Error503"];
         };
     };
+    searchForumPosts: {
+        parameters: {
+            query?: {
+                /** @description Name to search for. */
+                name?: components["parameters"]["ApiName"];
+                target?: components["parameters"]["ApiTarget"];
+                /** @description Which posts to search. Default is 'all'. */
+                filters?: components["parameters"]["ApiForumSearchFilter"];
+                cat?: components["schemas"]["ForumId"];
+                /** @description Determines if fields include HTML or not ('Hospitalized by <a href=...>user</a>' vs 'Hospitalized by user'). */
+                striptags?: components["parameters"]["ApiStripTagsTrue"];
+                /** @description Opaque cursor from the pagination links. */
+                cursor?: string;
+                /** @description Timestamp to bypass cache */
+                timestamp?: components["parameters"]["ApiTimestamp"];
+                /** @description Comment for your tool/service/bot/website to be visible in the logs. */
+                comment?: components["parameters"]["ApiComment"];
+                /** @description API key (Public).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
+                key?: components["parameters"]["ApiKeyPublic"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForumSearchResponse"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
     getForumThread: {
         parameters: {
             query?: {
@@ -18156,7 +18244,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ForumCategoriesResponse"] | components["schemas"]["ForumThreadsResponse"] | components["schemas"]["ForumThreadResponse"] | components["schemas"]["ForumPostsResponse"] | components["schemas"]["ForumLookupResponse"] | components["schemas"]["TimestampResponse"];
+                    "application/json": components["schemas"]["ForumCategoriesResponse"] | components["schemas"]["ForumThreadsResponse"] | components["schemas"]["ForumThreadResponse"] | components["schemas"]["ForumPostsResponse"] | components["schemas"]["ForumSearchResponse"] | components["schemas"]["ForumLookupResponse"] | components["schemas"]["TimestampResponse"];
                 };
             };
             400: components["responses"]["Error400"];

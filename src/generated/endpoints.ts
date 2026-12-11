@@ -38,6 +38,8 @@ export interface EndpointDef {
   keyLevel?: string;
   /** Torn contract stability: "Stable" | "Unstable" (x-stability). */
   stability?: string;
+  /** True when Torn marks the endpoint deprecated (it will be removed). */
+  deprecated?: boolean;
   /** Accepted query parameters (auth key excluded) for the plain path. */
   query: QueryParam[];
   /** Query params of the id variant, present only when they differ from 'query'. */
@@ -3963,7 +3965,7 @@ export const ENDPOINTS = {
     "search": {
       "requiresId": false,
       "summary": "Search users by name or other criteria",
-      "description": "Requires public access key. <br>This selection is standalone and cannot be used together with other selections.<br>It's always limited to return just 25 records.",
+      "description": "Requires public access key. <br>This selection is standalone and cannot be used together with other selections.<br>It's always limited to return just 25 records.<br>Limited to 20 searches per minute per player; error 5 is returned once the limit is reached.",
       "keyLevel": "public",
       "stability": "Unstable",
       "query": [
@@ -7090,6 +7092,7 @@ export const ENDPOINTS = {
           "description": "Comment for your tool/service/bot/website to be visible in the logs."
         }
       ],
+      "deprecated": true,
       "returns": [
         {
           "name": "warfare",
@@ -7864,6 +7867,105 @@ export const ENDPOINTS = {
         "description": "Thread id"
       }
     },
+    "search": {
+      "requiresId": false,
+      "summary": "Search forum posts",
+      "description": "Requires public access key. <br>Searches the publicly available forum categories the same way the forum search does and returns 20 posts per page, newest first. <br>Use the 'prev' and 'next' links in '_metadata' to move between pages; 'total' is counted on the first page and carried over by these links. <br>This selection is standalone and cannot be used together with other selections. <br>Limited to 20 searches per minute per player; error 5 is returned once the limit is reached. <br>The 'name' parameter is the search text. It supports the forum search syntax: '+word' (required), '-word' (excluded) and quoted phrases. <br>The 'target' parameter limits the search to posts of one player ID. <br>The 'cat' parameter limits the search to one forum category ID. <br>Examples:\n * `name=test` - posts containing 'test'.\n * `name=test&target=1` - posts by player 1 containing 'test'.\n * `name=test&target=1&filters=titles` - threads by player 1 with 'test' in the title.\n * `name=+test -bug` - posts containing 'test' but not 'bug'.\n * `name=\"test server\"` - posts containing the exact phrase 'test server'.",
+      "keyLevel": "public",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "name",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Name to search for."
+        },
+        {
+          "name": "target",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "filters",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Which posts to search. Default is 'all'.",
+          "enum": [
+            "all",
+            "titles",
+            "original_posts",
+            "replies",
+            "polls"
+          ]
+        },
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "striptags",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Determines if fields include HTML or not ('Hospitalized by <a href=...>user</a>' vs 'Hospitalized by user').",
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Opaque cursor from the pagination links."
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "search",
+          "type": "array",
+          "fields": [
+            "id",
+            "thread_id",
+            "author",
+            "is_legacy",
+            "is_topic",
+            "is_edited",
+            "is_pinned",
+            "created_time",
+            "edited_by",
+            "has_quote",
+            "quoted_post_id",
+            "content",
+            "likes",
+            "dislikes",
+            "thread_title",
+            "forum_id"
+          ]
+        }
+      ],
+      "path": "/forum/search"
+    },
     "thread": {
       "requiresId": true,
       "summary": "Get specific thread details",
@@ -8106,7 +8208,9 @@ export const ENDPOINTS = {
             "selections",
             "id",
             "comment",
-            "ip"
+            "ip",
+            "parameters",
+            "is_cached"
           ]
         }
       ],

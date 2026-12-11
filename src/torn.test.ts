@@ -230,6 +230,12 @@ describe("endpointBadges", () => {
   it("flags unstable endpoints", () => {
     expect(endpointBadges(def("public", "Unstable"))).toBe(" ⚠ unstable");
   });
+  it("flags deprecated endpoints", () => {
+    const dep = { keyLevel: "public", requiresId: false, query: [], deprecated: true } as any;
+    expect(endpointBadges(dep)).toBe(" ⚠ deprecated");
+    expect(endpointBadges(ENDPOINTS.faction.warfare as any)).toMatch(/deprecated/);
+    expect(endpointBadges(ENDPOINTS.faction.warfarechains as any)).not.toMatch(/deprecated/);
+  });
   it("flags CSV endpoints", () => {
     const csv = { keyLevel: "public", requiresId: false, query: [], responseType: "csv" } as any;
     expect(endpointBadges(csv)).toBe(" [csv]");

@@ -13,6 +13,7 @@ import {
   RETRYABLE_TORN_CODES,
   tornErrorCode,
   sha256Hex,
+  TORN_HEADERS,
   validateParams,
   type BodyFormat,
 } from "./torn.js";
@@ -45,7 +46,7 @@ import { OAuthRecord, durableTokenStore } from "./oauthStore.js";
 export { RateLimiter, OAuthRecord };
 
 /** Server version, surfaced in the MCP display name and serverInfo. */
-const VERSION = "0.12.9";
+const VERSION = "0.12.10";
 
 /** Attempts per Torn URL (first try + retries on transient errors). */
 const ATTEMPTS = 3;
@@ -297,7 +298,7 @@ export class TornMCP extends DurableObject<Env> {
       let res: Response;
       try {
         res = await fetch(withKey, {
-          headers: { "User-Agent": "torn-mcp" },
+          headers: TORN_HEADERS,
           signal: AbortSignal.timeout(this.fetchTimeoutMs),
         });
         text = await res.text();
@@ -314,11 +315,13 @@ export class TornMCP extends DurableObject<Env> {
         continue;
       }
       status = res.status;
-      // Transient: HTTP 429/5xx, or Torn's backend error, which comes as HTTP 200
-      // + `{ error: { code: 17 } }`. Error 5 (too many requests) is NOT retried:
-      // the key's minute budget is spent and a retry only spends more of it.
+      // Transient: Torn's backend error `{ error: { code: 17 } }`, or a 429/5xx
+      // with no Torn error body. With X-Http-Status-Codes Torn sends error 5
+      // (too many requests) as 429: NOT retried, because the key's minute budget
+      // is spent and a retry only spends more of it.
       const code = tornErrorCode(text);
-      const transient = status === 429 || status >= 500 || (code !== null && RETRYABLE_TORN_CODES.has(code));
+      const transient =
+        code !== null ? RETRYABLE_TORN_CODES.has(code) : status === 429 || status >= 500;
       if (transient && !last) {
         await sleep(400 * Math.pow(2, attempt));
         continue;

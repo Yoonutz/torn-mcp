@@ -6,7 +6,7 @@
 
 A remote [Model Context Protocol](https://modelcontextprotocol.io) server for the [Torn City](https://www.torn.com) API v2, running on **Cloudflare Workers**. Connect from VS Code (or any MCP client) anywhere - no local install. You supply your Torn API key via the `X-Torn-Api-Key` header (`X-Api-Key` and `Authorization: Bearer <key>` are accepted too, for clients that restrict header names); it is never stored, never shown to the model, and never read from the URL (see [Security & privacy](#security--privacy)). Clients that can't set headers (Claude's connector directory) sign in with OAuth instead: you paste the key once on the server's sign-in page.
 
-**Tools:** one grouped tool per Torn tag (`torn_user`, `torn_faction`, `torn_torn`, `torn_company`, `torn_market`, `torn_racing`, `torn_forum`, `torn_property`, `torn_key`) covering all 200 endpoints across 249 operations of the spec via an `endpoint` argument - plus `torn_selections` to fetch several selections of one tag in a single Torn call, **12 intelligence tools** that aggregate endpoints into structured summaries (`analyze_player`, `war_readiness_report`, `find_profitable_items`, …) and `torn_list_endpoints` for discovery.
+**Tools:** one grouped tool per Torn tag (`torn_user`, `torn_faction`, `torn_torn`, `torn_company`, `torn_market`, `torn_racing`, `torn_forum`, `torn_property`, `torn_key`) covering all 201 endpoints across 250 operations of the spec via an `endpoint` argument - plus `torn_selections` to fetch several selections of one tag in a single Torn call, **12 intelligence tools** that aggregate endpoints into structured summaries (`analyze_player`, `war_readiness_report`, `find_profitable_items`, …) and `torn_list_endpoints` for discovery.
 
 > [!NOTE]
 > Read-only. The Torn API v2 exposes only `GET` endpoints - this server can never modify your account or take in-game actions.
@@ -227,7 +227,7 @@ One grouped tool per Torn tag, each covering all of that tag's endpoints (table 
 | `torn_market`         | 11        | `auctionhouselisting`, `auctionhouse`, `bazaar`, `itemmarket`, `itemhistory`, `properties` |
 | `torn_company`        | 10        | `applications`, `employees`, `news`, `companies`, `profile`, `search`                      |
 | `torn_racing`         | 8         | `cars`, `carupgrades`, `races`, `race`, `records`, `tracks`                                |
-| `torn_forum`          | 6         | `categories`, `posts`, `thread`, `threads`, `lookup`, `timestamp`                          |
+| `torn_forum`          | 7         | `categories`, `posts`, `search`, `thread`, `threads`, `lookup`                             |
 | `torn_property`       | 3         | `property`, `lookup`, `timestamp`                                                          |
 | `torn_key`            | 2         | `log`, `info`                                                                              |
 | `torn_list_endpoints` | -         | discovery: lists every endpoint per tag                                                    |

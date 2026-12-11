@@ -1,5 +1,25 @@
 # Torn OpenAPI change log
 
+## 2026-12-11 - OpenAPI 6.24.1
+
+**OpenAPI version:** 6.23.1 → 6.24.1
+**Endpoints:** 200 → 201 catalog (from 249 → 250 raw operations) - +1 −0 ~0, 200 unchanged
+
+| Category | Endpoints | + Added | − Removed | ~ Changed |
+|----------|-----------|---------|-----------|-----------|
+| user | 75 | 0 | 0 | 0 |
+| faction | 44 | 0 | 0 | 0 |
+| torn | 41 | 0 | 0 | 0 |
+| market | 11 | 0 | 0 | 0 |
+| company | 10 | 0 | 0 | 0 |
+| racing | 8 | 0 | 0 | 0 |
+| forum | 7 | +1 | 0 | 0 |
+| property | 3 | 0 | 0 | 0 |
+| key | 2 | 0 | 0 | 0 |
+| **Total** | **201** | **+1** | **0** | **0** |
+
+**Added:** forum/search
+
 ## 2026-12-09 - OpenAPI 6.23.1
 
 **OpenAPI version:** 6.16.0 → 6.23.1
