@@ -179,6 +179,7 @@ export function buildCatalog(spec, { skipOverrides = false } = {}) {
       stability,
       query,
     };
+    if (op.deprecated === true) entry.deprecated = true;
     if (returns) entry.returns = returns;
     if (selectionBased) entry.selectionBased = true;
     if (responseType) entry.responseType = responseType;
@@ -297,6 +298,8 @@ export interface EndpointDef {
   keyLevel?: string;
   /** Torn contract stability: "Stable" | "Unstable" (x-stability). */
   stability?: string;
+  /** True when Torn marks the endpoint deprecated (it will be removed). */
+  deprecated?: boolean;
   /** Accepted query parameters (auth key excluded) for the plain path. */
   query: QueryParam[];
   /** Query params of the id variant, present only when they differ from 'query'. */

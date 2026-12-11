@@ -201,6 +201,7 @@ export function endpointBadges(def: EndpointDef): string {
   if (def.keyLevel && def.keyLevel !== "public") badges.push(`[key: ${def.keyLevel}]`);
   if (def.responseType === "csv") badges.push("[csv]");
   if (def.stability === "Unstable") badges.push("⚠ unstable");
+  if (def.deprecated) badges.push("⚠ deprecated");
   return badges.length ? ` ${badges.join(" ")}` : "";
 }
 
@@ -214,7 +215,7 @@ export function responseFormat(tag: string, endpoint: string): BodyFormat {
 
 /**
  * Turn a Torn response body into the value a tool returns. Torn signals errors
- * as an HTTP 200 JSON envelope on every endpoint, CSV ones included, so the
+ * as a JSON `{ error }` envelope on every endpoint, CSV ones included, so the
  * envelope check runs first. A CSV body is wrapped rather than parsed.
  */
 export function parseTornBody(text: string, format: BodyFormat): unknown {
@@ -279,6 +280,16 @@ export function humanizeTimestamps(value: unknown): unknown {
   }
   return value;
 }
+
+/**
+ * Headers on every Torn call. `X-Http-Status-Codes: true` makes Torn answer an
+ * error with its real HTTP status (400-503) instead of 200; the `{ error }` body
+ * is the same either way. Torn makes this the default on 1 June 2027.
+ */
+export const TORN_HEADERS: Readonly<Record<string, string>> = {
+  "User-Agent": "torn-mcp",
+  "X-Http-Status-Codes": "true",
+};
 
 /** Value of Torn's `comment` query param on every call (shown in the player's API log). */
 export const API_COMMENT = "torn-mcp";

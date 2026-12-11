@@ -3,9 +3,9 @@
 // Identifies the Torn OpenAPI spec this build was generated from.
 
 export const MANIFEST = {
-  openapiVersion: "6.23.1",
-  specHash: "25378ca1c8cb3da78504bae1664378bd7bfa3bad0dac612ab017ab34b7d79baa",
+  openapiVersion: "6.24.1",
+  specHash: "52bf2ba3d46a1dc569e2f5779fc31f1b719cd5d88f1ef980476eff79606623f8",
   tags: 9,
-  endpoints: 200,
-  rawOperations: 249,
+  endpoints: 201,
+  rawOperations: 250,
 } as const;

@@ -1,6 +1,6 @@
 # Torn MCP - Roadmap
 
-Current version: **v0.12.9**. Roadmap reflects actual repo state - no drift.
+Current version: **v0.12.10**. Roadmap reflects actual repo state - no drift.
 
 | Phase                                   | Focus                                             | Effort   | Status     |
 | --------------------------------------- | ------------------------------------------------- | -------- | ---------- |
@@ -69,6 +69,7 @@ Tracks shipped fixes and open bugs. New bugs land as ⏳ Proposed; flip to ✅ w
 | CodeQL `js/prototype-pollution-utility`: page merge copied `__proto__` / `constructor` / `prototype` keys, so a crafted payload could change `Object.prototype` | ✅ Fixed | v0.12.7, v0.12.8 | `mergePages` and `mergeObject` skip those keys (v0.12.8: plain `===` checks so CodeQL sees the guard); tests prove `({}).polluted` stays undefined |
 | Weekly conformance failed every run since v0.12.6: the key check read `basic.id`, but `/user/basic` returns the user under `profile` | ✅ Fixed | v0.12.9 | `userIdFromBasic` reads `profile.id`; gate test uses the real response shape |
 | Weekly OpenAPI sync failed since OpenAPI 6.20: `torn_user` description went over 4000 chars, and inventory `cat` became required | ✅ Fixed | v0.12.9 | Tag descriptions shorten summaries and enum lists step by step until they fit; 8 new endpoints from OpenAPI 6.23.1 synced |
+| Torn API errors came as HTTP 200; Torn now sends real 4xx/5xx when asked (default from 1 Jun 2027) | ✅ Fixed | v0.12.10 | Every Torn call sends `X-Http-Status-Codes: true`; retry reads the Torn error code first, so error 5 as HTTP 429 is not retried |
 | `picomatch` <= 4.0.7 (high, dev only via vitest) | ⏳ Proposed | - | No patched release exists yet; bump when one ships |
 
 ## ✨ Features
@@ -80,6 +81,7 @@ Tracks shipped features and future ideas. Ideas land as ⏳ Proposed; flip to �
 | Reality-derived response shapes in discovery | ✅ Shipped | v0.10.0 | Conformance auto-derives structural-drift shapes into discovery; manual overrides stay the curated authority for nested renames |
 | OAuth token revocation (RFC 7009) | ✅ Shipped | v0.12.5 | `/revoke` deletes the token record (needs the token's secret half); a revoked refresh token also ends its access token |
 | Multi-selection batching (`/user?selections=a,b`) | ✅ Shipped | v0.12.5 | `torn_selections`: up to 10 selections of one tag in one Torn call; names checked against the catalog first |
+| Deprecated-endpoint badge + OpenAPI 6.24.1 | ✅ Shipped | v0.12.10 | Endpoints Torn marks deprecated (`faction/warfare`, removed 1 Jan 2027) show `⚠ deprecated` in tool descriptions; adds `forum/search` |
 
 ## ✅ Phase 1 - Core server & tools
 

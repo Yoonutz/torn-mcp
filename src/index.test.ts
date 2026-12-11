@@ -75,6 +75,40 @@ describe("Torn fetch path", () => {
     expect(urls).toHaveLength(3);
   });
 
+  it("asks Torn for real HTTP status codes (X-Http-Status-Codes: true)", async () => {
+    let sent: Headers | undefined;
+    replies = [async (_u: string, init?: RequestInit) => {
+      sent = new Headers(init?.headers);
+      return Response.json({ profile: { id: 1 } });
+    }];
+    await makeMcp().callTorn(KEY, "user", "profile", undefined, undefined);
+    expect(sent?.get("X-Http-Status-Codes")).toBe("true");
+  });
+
+  it("does not retry error 5 when Torn sends it as HTTP 429", async () => {
+    replies = [async () => Response.json(tornError(5, "Too many requests"), { status: 429 })];
+    const res = await makeMcp().callTorn(KEY, "user", "profile", undefined, undefined);
+    expect(res.content[0].text).toMatch(/Torn API error 5.*wait/i);
+    expect(urls).toHaveLength(1);
+  });
+
+  it("keeps Torn's error text and hint on a 4xx status", async () => {
+    replies = [async () => Response.json(tornError(16, "Access level of this key is not high enough"), { status: 403 })];
+    const res = await makeMcp().callTorn(KEY, "user", "profile", undefined, undefined);
+    expect(res.content[0].text).toMatch(/Torn API error 16.*Limited or Full/);
+    expect(urls).toHaveLength(1);
+  });
+
+  it("retries error 17 when Torn sends it as HTTP 5xx", async () => {
+    replies = [
+      async () => Response.json(tornError(17, "Backend error"), { status: 500 }),
+      { profile: { id: 1, name: "Bob" } },
+    ];
+    const res = await makeMcp().callTorn(KEY, "user", "profile", undefined, undefined);
+    expect(res.structuredContent.profile.name).toBe("Bob");
+    expect(urls).toHaveLength(2);
+  });
+
   it("sends comment=torn-mcp and never the key anywhere but api.torn.com", async () => {
     replies = [{ profile: { id: 1 } }];
     await makeMcp().callTorn(KEY, "user", "profile", undefined, undefined);

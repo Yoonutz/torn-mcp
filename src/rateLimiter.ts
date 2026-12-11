@@ -3,7 +3,7 @@
 // so the counter is shared across all isolates/sessions for that key — which an
 // in-memory token bucket in the Worker could never guarantee.
 
-/** Torn allows ~100 requests per minute per key. */
+/** Torn allows 100 requests per 60s per user (key owner), and 5,000 per 60s per IP. */
 export const LIMIT = 100;
 export const WINDOW_MS = 60_000;
 

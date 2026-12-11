@@ -12,7 +12,7 @@
 // Clients register dynamically (RFC 7591). Registration is stateless: the
 // client_id encodes the client's redirect URIs, which /authorize checks.
 
-import { buildUrl } from "./torn.js";
+import { buildUrl, TORN_HEADERS } from "./torn.js";
 
 /** Access tokens live a day; clients refresh them with the refresh token. */
 export const ACCESS_TTL_S = 24 * 60 * 60;
@@ -568,9 +568,7 @@ export async function handleOAuth(request: Request, deps: OAuthDeps): Promise<Re
 export async function validateTornKey(key: string): Promise<string | null> {
   try {
     // Same upstream convention as every tool call (Torn's documented `key` param).
-    const res = await fetch(buildUrl("/key/info", undefined, key), {
-      headers: { "User-Agent": "torn-mcp" },
-    });
+    const res = await fetch(buildUrl("/key/info", undefined, key), { headers: TORN_HEADERS });
     const body = (await res.json()) as { error?: { error?: string } };
     if (body?.error) return `Torn rejected this key: ${body.error.error ?? "unknown error"}.`;
     return null;
