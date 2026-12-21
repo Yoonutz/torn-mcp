@@ -1,5 +1,26 @@
 # Torn OpenAPI change log
 
+## 2026-12-21 - OpenAPI 6.28.6
+
+**OpenAPI version:** 6.24.1 → 6.28.6
+**Endpoints:** 201 → 206 catalog (from 250 → 256 raw operations) - +5 −0 ~4, 197 unchanged
+
+| Category | Endpoints | + Added | − Removed | ~ Changed |
+|----------|-----------|---------|-----------|-----------|
+| user | 78 | +3 | 0 | 1 |
+| faction | 44 | 0 | 0 | 1 |
+| torn | 42 | +1 | 0 | 1 |
+| company | 11 | +1 | 0 | 0 |
+| market | 11 | 0 | 0 | 1 |
+| racing | 8 | 0 | 0 | 0 |
+| forum | 7 | 0 | 0 | 0 |
+| property | 3 | 0 | 0 | 0 |
+| key | 2 | 0 | 0 | 0 |
+| **Total** | **206** | **+5** | **0** | **4** |
+
+**Added:** company/incomechart, torn/itembonuses, user/bloodtype, user/playerlists, user/referrals
+**Changed (params/enums):** faction/news, market/rentals, torn/stocks, user/search
+
 ## 2026-12-11 - OpenAPI 6.24.1
 
 **OpenAPI version:** 6.23.1 → 6.24.1

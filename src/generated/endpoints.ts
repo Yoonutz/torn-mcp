@@ -96,7 +96,7 @@ export const ENDPOINTS = {
     "attacks": {
       "requiresId": false,
       "summary": "Get your detailed attacks",
-      "description": "Requires limited access key. <br>",
+      "description": "Requires limited access key. <br>Unless 'sortby=id' is used, the 'sort', 'from' and 'to' parameters use the time an attack ended ('ended'), not the time it started. <br>",
       "keyLevel": "limited",
       "stability": "Stable",
       "query": [
@@ -105,7 +105,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.",
           "enum": [
             "incoming",
             "outgoing",
@@ -200,7 +200,7 @@ export const ENDPOINTS = {
     "attacksfull": {
       "requiresId": false,
       "summary": "Get your simplified attacks",
-      "description": "Requires limited access key. <br>Returns up to 1,000 rows. <br>",
+      "description": "Requires limited access key. <br>Returns up to 1,000 rows. <br>Unless 'sortby=id' is used, the 'sort', 'from' and 'to' parameters use the time an attack ended ('ended'), not the time it started. <br>",
       "keyLevel": "limited",
       "stability": "Stable",
       "query": [
@@ -209,7 +209,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.",
           "enum": [
             "incoming",
             "outgoing",
@@ -593,6 +593,36 @@ export const ENDPOINTS = {
         }
       ],
       "path": "/user/battlestats"
+    },
+    "bloodtype": {
+      "requiresId": false,
+      "summary": "Get your blood type and compatible blood bags",
+      "description": "Requires minimal access key. <br>",
+      "keyLevel": "minimal",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "bloodtype",
+          "type": "oneOf"
+        }
+      ],
+      "path": "/user/bloodtype"
     },
     "bounties": {
       "requiresId": false,
@@ -2033,7 +2063,7 @@ export const ENDPOINTS = {
     "list": {
       "requiresId": false,
       "summary": "Get your friends, enemies or targets list",
-      "description": "Requires limited access key. <br>",
+      "description": "This selection is replaced by 'user' -> 'playerlists' and will be removed on 1st of June 2027.<br>Requires limited access key. <br>",
       "keyLevel": "limited",
       "stability": "Stable",
       "query": [
@@ -2098,6 +2128,7 @@ export const ENDPOINTS = {
           "description": "Comment for your tool/service/bot/website to be visible in the logs."
         }
       ],
+      "deprecated": true,
       "returns": [
         {
           "name": "list",
@@ -2174,7 +2205,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "string",
-          "description": "Nanosecond cursor for user/log pagination, returned as `_metadata.nanostamp`. Pass it back (without `to`) to continue from the exact position with no skipped or repeated logs; it also bypasses the limitation when more than 100 logs share the same second."
+          "description": "Nanosecond cursor for pagination, returned as `_metadata.nanostamp`. Pass it back (without `to`) to continue from the exact position with no skipped or repeated entries; it also bypasses the limitation when more than 100 entries share the same second."
         },
         {
           "name": "comment",
@@ -3295,6 +3326,93 @@ export const ENDPOINTS = {
       ],
       "idSummary": "Get a player's personal stats"
     },
+    "playerlists": {
+      "requiresId": false,
+      "summary": "Get your friends, enemies, targets or ignore lists",
+      "description": "Requires limited access key. <br>The 'ignored' category returns the players you ignore, 'ignoredby' the players who ignore you.<br>The 'description' field is only populated for full access keys and custom keys with sensitive data enabled.",
+      "keyLevel": "limited",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": true,
+          "type": "enum",
+          "description": "Select list type",
+          "enum": [
+            "friends",
+            "enemies",
+            "targets",
+            "ignored",
+            "ignoredby"
+          ]
+        },
+        {
+          "name": "striptags",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Determines if fields include HTML or not ('Hospitalized by <a href=...>user</a>' vs 'Hospitalized by user').",
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Sort rows from newest to oldest<br>Default ordering is ascending",
+          "enum": [
+            "DESC",
+            "ASC"
+          ]
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "playerlists",
+          "type": "array",
+          "fields": [
+            "id",
+            "description",
+            "name",
+            "level",
+            "faction_id",
+            "last_action",
+            "status"
+          ]
+        }
+      ],
+      "path": "/user/playerlists"
+    },
     "profile": {
       "requiresId": false,
       "summary": "Get your own profile",
@@ -3598,6 +3716,67 @@ export const ENDPOINTS = {
       ],
       "path": "/user/racingrecords"
     },
+    "referrals": {
+      "requiresId": false,
+      "summary": "Get the players you referred",
+      "description": "Requires minimal access key. <br>Sorted by level, highest first.",
+      "keyLevel": "minimal",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "striptags",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Determines if fields include HTML or not ('Hospitalized by <a href=...>user</a>' vs 'Hospitalized by user').",
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "referrals",
+          "type": "array",
+          "fields": [
+            "id",
+            "name",
+            "level",
+            "status",
+            "signed_up",
+            "last_action"
+          ]
+        }
+      ],
+      "path": "/user/referrals"
+    },
     "refills": {
       "requiresId": false,
       "summary": "Get your refills information",
@@ -3733,7 +3912,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.",
           "enum": [
             "incoming",
             "outgoing",
@@ -3836,7 +4015,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.",
           "enum": [
             "incoming",
             "outgoing",
@@ -3981,7 +4160,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum|string>",
-          "description": "A filtering query parameter allowing a comma-separated list of filters. <br>\n *  Filters in this selection reflect on-site filters, and they can be:\n *  One of: `married`, `notMarried`, `traveling`, `notTraveling`, `inFaction`, `notInFaction`, `inCompany`, `notInCompany`, `inHospital`, `notInHospital`, `inJail`, `notInJail`, `inFederalJail`, `notInFederalJail`\n *  Additionally, one of last action: `lastActionNow`, `lastActionRecent`, `lastActionHourAgo`, `lastActionDayAgo`, `lastActionWeekAgo`, `lastActionMonthAgo`, `lastActionYearAgo`\n *  Additionally, one of gender: `male`, `female`, `enby`\n *  Any dynamic option: `fieldName`+`condition`+`number`. Each dynamic filter is made out of 3 parts separated by colon `:`:\n *  * `fieldName` is one of: `level`, `daysOld`, `offences`\n *  * `condition` is one of: `=`, `!=`, `<`, `<=`, `>=`, `>`, `Equal`, `NotEqual`, `Less`, `LessOrEqual`, `GreaterOrEqual`, `Greater`\n *  * `number`: any integer value\n *  Additionally, a dynamic list of faction ids (negates `inFaction` and `notInFaction` filters): `factions`+`:`+`list of ids separated by semicolon ;`\n *  Examples:\n * `filters=married`,\n * `filters=daysOld:>=:5000,offences:>:100000,notInFaction`,\n * `filters=factions:1;2;3`,\n * `filters=level:=:100,lastActionYearAgo,male,inFaction,offences:>=:1000,offences:<=:1000000,daysOld:>:500,daysOld:<:7000`",
+          "description": "A filtering query parameter allowing a comma-separated list of filters. <br>\n *  Filters in this selection reflect on-site filters, and they can be:\n *  One of: `married`, `notMarried`, `traveling`, `notTraveling`, `inFaction`, `notInFaction`, `inCompany`, `notInCompany`, `inHospital`, `notInHospital`, `inJail`, `notInJail`, `inFederalJail`, `notInFederalJail`, `isOkay`, `notIsOkay`\n *  Additionally, one of last action: `lastActionNow`, `lastActionRecent`, `lastActionHourAgo`, `lastActionDayAgo`, `lastActionWeekAgo`, `lastActionMonthAgo`, `lastActionYearAgo`\n *  Additionally, one of gender: `male`, `female`, `enby`\n *  Any dynamic option: `fieldName`+`condition`+`number`. Each dynamic filter is made out of 3 parts separated by colon `:`:\n *  * `fieldName` is one of: `level`, `daysOld`, `offences`\n *  * `condition` is one of: `=`, `!=`, `<`, `<=`, `>=`, `>`, `Equal`, `NotEqual`, `Less`, `LessOrEqual`, `GreaterOrEqual`, `Greater`\n *  * `number`: any integer value\n *  Additionally, a dynamic list of faction ids (negates `inFaction` and `notInFaction` filters): `factions`+`:`+`list of ids separated by semicolon ;`\n *  Examples:\n * `filters=married`,\n * `filters=daysOld:>=:5000,offences:>:100000,notInFaction`,\n * `filters=factions:1;2;3`,\n * `filters=level:=:100,lastActionYearAgo,male,inFaction,offences:>=:1000,offences:<=:1000000,daysOld:>:500,daysOld:<:7000`",
           "enum": [
             "married",
             "notMarried",
@@ -3997,6 +4176,8 @@ export const ENDPOINTS = {
             "notInJail",
             "inFederalJail",
             "notInFederalJail",
+            "isOkay",
+            "notIsOkay",
             "male",
             "female",
             "enby",
@@ -4007,6 +4188,19 @@ export const ENDPOINTS = {
             "lastActionWeekAgo",
             "lastActionMonthAgo",
             "lastActionYearAgo"
+          ]
+        },
+        {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field used for sorting. Default is 'name', which orders by best match when searching by name. <br>Ascending 'age' returns the youngest players first. <br>Pagination cursors only work with the 'sortby' they were issued for.",
+          "enum": [
+            "name",
+            "level",
+            "last_action",
+            "age"
           ]
         },
         {
@@ -4210,7 +4404,7 @@ export const ENDPOINTS = {
     "trade": {
       "requiresId": true,
       "summary": "Get your detailed trade",
-      "description": "Requires limited access key. <br>Only possible to get trades you participated in.",
+      "description": "Requires limited access key. <br>Only possible to get trades you participated in. <br>A finished trade can be requested by its 'id' from the finished trades list or by the id it had while ongoing, which is the 'trade_id' in logs. The returned 'id' is always the one from the finished trades list.",
       "keyLevel": "limited",
       "stability": "Stable",
       "query": [
@@ -4527,7 +4721,7 @@ export const ENDPOINTS = {
     "attacks": {
       "requiresId": false,
       "summary": "Get your faction's detailed attacks",
-      "description": "Requires limited access key with faction API access permissions. <br>",
+      "description": "Requires limited access key with faction API access permissions. <br>Unless 'sortby=id' is used, the 'sort', 'from' and 'to' parameters use the time an attack ended ('ended'), not the time it started. <br>",
       "keyLevel": "limited",
       "stability": "Stable",
       "query": [
@@ -4536,7 +4730,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.",
           "enum": [
             "incoming",
             "outgoing",
@@ -4631,7 +4825,7 @@ export const ENDPOINTS = {
     "attacksfull": {
       "requiresId": false,
       "summary": "Get your faction's simplified attacks",
-      "description": "Requires limited access key with faction API access permissions. <br>",
+      "description": "Requires limited access key with faction API access permissions. <br>Unless 'sortby=id' is used, the 'sort', 'from' and 'to' parameters use the time an attack ended ('ended'), not the time it started. <br>",
       "keyLevel": "limited",
       "stability": "Stable",
       "query": [
@@ -4640,7 +4834,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.",
           "enum": [
             "incoming",
             "outgoing",
@@ -5163,7 +5357,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "enum",
-          "description": "Replaced with 'sortby' query parameter. Will be removed on 1st of July 2027.",
+          "description": "Replaced with 'sortby' query parameter. Will be removed on 1st of June 2027.",
           "enum": [
             "created_at",
             "executed_at",
@@ -5561,7 +5755,7 @@ export const ENDPOINTS = {
     "news": {
       "requiresId": false,
       "summary": "Get your faction's news details",
-      "description": "Requires minimal access key with faction API access permissions. <br> It is possible to pass up to 10 categories at the time (comma separated). Categories 'attack', 'depositFunds' and 'giveFunds' are only available with 'Custom', 'Limited' or 'Full' access keys.",
+      "description": "Requires minimal access key with faction API access permissions. <br> It is possible to pass up to 10 categories at the time (comma separated). Categories 'attack', 'depositFunds' and 'giveFunds' are only available with 'Custom', 'Limited' or 'Full' access keys.<br><br>Pagination: `from` and `to` work at one-second resolution, so to page without gaps or repeats use the `nanostamp` cursor (returned as `_metadata.nanostamp`, sent without `to`); the `prev` link does this automatically when sorting descending.",
       "keyLevel": "minimal",
       "stability": "Stable",
       "query": [
@@ -5634,6 +5828,13 @@ export const ENDPOINTS = {
           "required": false,
           "type": "integer|string",
           "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "nanostamp",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Nanosecond cursor for pagination, returned as `_metadata.nanostamp`. Pass it back (without `to`) to continue from the exact position with no skipped or repeated entries; it also bypasses the limitation when more than 100 entries share the same second."
         },
         {
           "name": "comment",
@@ -6151,7 +6352,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.",
           "enum": [
             "incoming",
             "outgoing",
@@ -6254,7 +6455,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum>",
-          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.",
+          "description": "It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.\n'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.",
           "enum": [
             "incoming",
             "outgoing",
@@ -6364,7 +6565,7 @@ export const ENDPOINTS = {
           "in": "query",
           "required": false,
           "type": "array<enum|string>",
-          "description": "A filtering query parameter allowing a comma-separated list of filters. <br>\n * Each filter can be one of the following:\n * Fixed options: `destroyed`, `notDestroyed`, `recruiting`, `notRecruiting`\n * Dynamic options: `fieldName`+`condition`+`number`. Each dynamic filter is made out of 3 parts separated by colon `:`:\n * * `fieldName` is one of: `id`, `respect`, `members`, `membersMax`\n * * `condition` is one of: `=`, `!=`, `<`, `<=`, `>=`, `>`, `Equal`, `NotEqual`, `Less`, `LessOrEqual`, `GreaterOrEqual`, `Greater`\n * * `number`: any integer value\n * Examples:\n * `filters=destroyed`,\n * `filters=notDestroyed,recruiting`,\n * `filters=respect:>=:20000,id:<:100,notRecruiting`",
+          "description": "A filtering query parameter allowing a comma-separated list of filters. <br>\n * Each filter can be one of the following:\n * Fixed options: `destroyed`, `notDestroyed`, `recruiting`, `notRecruiting`\n * Dynamic options: `fieldName`+`condition`+`number`. Each dynamic filter is made out of 3 parts separated by colon `:`:\n * * `fieldName` is one of: `id`, `respect`, `members`, `membersMax`\n * * `condition` is one of: `=`, `!=`, `<`, `<=`, `>=`, `>`, `Equal`, `NotEqual`, `Less`, `LessOrEqual`, `GreaterOrEqual`, `Greater`\n * * `number`: any integer value\n * Examples:\n * `filters=destroyed`,\n * `filters=notDestroyed,recruiting`,\n * `filters=respect:>=:20000,id:<:100,notRecruiting`\n * Note: the `membersMax` filter can use an outdated member capacity for some factions, so a faction may be missing from the results even though its `members_max` matches the filter.",
           "enum": [
             "destroyed",
             "notDestroyed",
@@ -7304,6 +7505,62 @@ export const ENDPOINTS = {
         "description": "Company id"
       },
       "idSummary": "Get a company's employees"
+    },
+    "incomechart": {
+      "requiresId": false,
+      "summary": "Get your company's income chart",
+      "description": "Requires limited access key. <br>Only available to the company director.<br>Returns the income of the last month by default, or the full history of the company with the 'full' category.<br>The totals cover the returned days.",
+      "keyLevel": "limited",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Period of the chart. Defaults to 'month'.",
+          "enum": [
+            "month",
+            "full"
+          ]
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Sorted by the greatest timestamps",
+          "enum": [
+            "DESC",
+            "ASC"
+          ]
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "incomechart",
+          "type": "object",
+          "fields": [
+            "chart",
+            "totals"
+          ]
+        }
+      ],
+      "path": "/company/incomechart"
     },
     "news": {
       "requiresId": false,
@@ -8867,6 +9124,19 @@ export const ENDPOINTS = {
       "stability": "Stable",
       "query": [
         {
+          "name": "sortby",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Field the listings are sorted by, in the direction of 'sort'. With the default 'happy', listings are sorted by happy from highest to lowest, and 'sort' sets the direction of the cost per day within the same happy.",
+          "enum": [
+            "happy",
+            "cost",
+            "cost_per_day",
+            "rental_period"
+          ]
+        },
+        {
           "name": "offset",
           "in": "query",
           "required": false,
@@ -9076,7 +9346,7 @@ export const ENDPOINTS = {
     "races": {
       "requiresId": false,
       "summary": "Get races",
-      "description": "Requires public access key. <br>Returns a list of races, ordered by race start timestamp. <br>The 'available' category returns only custom races which have not started yet and can still be joined; 'from' and 'to' are ignored for this category.",
+      "description": "Requires public access key. <br>Returns a list of races, ordered by race start timestamp. <br>Official races are only listed once they have started. <br>The 'available' category returns only custom races which have not started yet and can still be joined; 'from' and 'to' are ignored for this category.",
       "keyLevel": "public",
       "stability": "Stable",
       "query": [
@@ -10373,6 +10643,50 @@ export const ENDPOINTS = {
       ],
       "path": "/torn/itemammo"
     },
+    "itembonuses": {
+      "requiresId": false,
+      "summary": "Get information about weapon and armor bonuses",
+      "description": "Requires public key.<br>For weapon bonuses, 'items' lists the weapons a bonus can appear on: the weapons that can be generated with it as a random bonus, and the weapons that always have it.<br>For armor bonuses, 'items' lists the armor pieces that have the bonus.",
+      "keyLevel": "public",
+      "stability": "Unstable",
+      "query": [
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
+      "returns": [
+        {
+          "name": "itembonuses",
+          "type": "array",
+          "fields": [
+            "id",
+            "name",
+            "description",
+            "type",
+            "items"
+          ]
+        }
+      ],
+      "path": "/torn/itembonuses",
+      "idPath": "/torn/{ids}/itembonuses",
+      "idParam": {
+        "name": "ids",
+        "type": "array<integer>",
+        "description": "Bonus id or a list of bonus ids (comma separated)"
+      },
+      "idSummary": "Get information about specific weapon and armor bonuses"
+    },
     "itemdetails": {
       "requiresId": true,
       "summary": "Get details for specific item(s)",
@@ -11149,6 +11463,37 @@ export const ENDPOINTS = {
         "type": "integer",
         "description": "Stock id"
       },
+      "idQuery": [
+        {
+          "name": "cat",
+          "in": "query",
+          "required": false,
+          "type": "enum",
+          "description": "Period of the chart history. Defaults to 'hour'.",
+          "enum": [
+            "hour",
+            "day",
+            "week",
+            "month",
+            "year",
+            "full"
+          ]
+        },
+        {
+          "name": "timestamp",
+          "in": "query",
+          "required": false,
+          "type": "integer|string",
+          "description": "Timestamp to bypass cache"
+        },
+        {
+          "name": "comment",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comment for your tool/service/bot/website to be visible in the logs."
+        }
+      ],
       "idSummary": "Get specific stock with chart history",
       "returnsNote": "auto-derived from live response (container type differs from spec)"
     },

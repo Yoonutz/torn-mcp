@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * Get your detailed attacks
-         * @description Requires limited access key. <br>
+         * @description Requires limited access key. <br>Unless 'sortby=id' is used, the 'sort', 'from' and 'to' parameters use the time an attack ended ('ended'), not the time it started. <br>
          */
         get: operations["getMyAttacks"];
         put?: never;
@@ -53,7 +53,7 @@ export interface paths {
         };
         /**
          * Get your simplified attacks
-         * @description Requires limited access key. <br>Returns up to 1,000 rows. <br>
+         * @description Requires limited access key. <br>Returns up to 1,000 rows. <br>Unless 'sortby=id' is used, the 'sort', 'from' and 'to' parameters use the time an attack ended ('ended'), not the time it started. <br>
          */
         get: operations["getMyAttacksSimplified"];
         put?: never;
@@ -176,6 +176,26 @@ export interface paths {
          * @description Requires limited access key. <br>
          */
         get: operations["getMyBattlestats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/bloodtype": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get your blood type and compatible blood bags
+         * @description Requires minimal access key. <br>
+         */
+        get: operations["getMyBloodType"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1013,7 +1033,8 @@ export interface paths {
         };
         /**
          * Get your friends, enemies or targets list
-         * @description Requires limited access key. <br>
+         * @deprecated
+         * @description This selection is replaced by 'user' -> 'playerlists' and will be removed on 1st of June 2027.<br>Requires limited access key. <br>
          */
         get: operations["getMyContactsList"];
         put?: never;
@@ -1356,6 +1377,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/user/playerlists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get your friends, enemies, targets or ignore lists
+         * @description Requires limited access key. <br>The 'ignored' category returns the players you ignore, 'ignoredby' the players who ignore you.<br>The 'description' field is only populated for full access keys and custom keys with sensitive data enabled.
+         */
+        get: operations["getMyPlayerLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/user/profile": {
         parameters: {
             query?: never;
@@ -1508,6 +1549,26 @@ export interface paths {
          * @description Requires minimal access key. <br>
          */
         get: operations["getMyRacingRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the players you referred
+         * @description Requires minimal access key. <br>Sorted by level, highest first.
+         */
+        get: operations["getMyReferrals"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1708,7 +1769,7 @@ export interface paths {
         };
         /**
          * Get your detailed trade
-         * @description Requires limited access key. <br>Only possible to get trades you participated in.
+         * @description Requires limited access key. <br>Only possible to get trades you participated in. <br>A finished trade can be requested by its 'id' from the finished trades list or by the id it had while ongoing, which is the 'trade_id' in logs. The returned 'id' is always the one from the finished trades list.
          */
         get: operations["getMyDetailedTrade"];
         put?: never;
@@ -1908,7 +1969,7 @@ export interface paths {
         };
         /**
          * Get your faction's detailed attacks
-         * @description Requires limited access key with faction API access permissions. <br>
+         * @description Requires limited access key with faction API access permissions. <br>Unless 'sortby=id' is used, the 'sort', 'from' and 'to' parameters use the time an attack ended ('ended'), not the time it started. <br>
          */
         get: operations["getMyFactionAttacks"];
         put?: never;
@@ -1928,7 +1989,7 @@ export interface paths {
         };
         /**
          * Get your faction's simplified attacks
-         * @description Requires limited access key with faction API access permissions. <br>
+         * @description Requires limited access key with faction API access permissions. <br>Unless 'sortby=id' is used, the 'sort', 'from' and 'to' parameters use the time an attack ended ('ended'), not the time it started. <br>
          */
         get: operations["getMyFactionAttacksSimplified"];
         put?: never;
@@ -2352,7 +2413,7 @@ export interface paths {
         };
         /**
          * Get your faction's news details
-         * @description Requires minimal access key with faction API access permissions. <br> It is possible to pass up to 10 categories at the time (comma separated). Categories 'attack', 'depositFunds' and 'giveFunds' are only available with 'Custom', 'Limited' or 'Full' access keys.
+         * @description Requires minimal access key with faction API access permissions. <br> It is possible to pass up to 10 categories at the time (comma separated). Categories 'attack', 'depositFunds' and 'giveFunds' are only available with 'Custom', 'Limited' or 'Full' access keys.<br><br>Pagination: `from` and `to` work at one-second resolution, so to page without gaps or repeats use the `nanostamp` cursor (returned as `_metadata.nanostamp`, sent without `to`); the `prev` link does this automatically when sorting descending.
          */
         get: operations["getMyFactionNews"];
         put?: never;
@@ -3068,6 +3129,26 @@ export interface paths {
          * @description Requires public access key.
          */
         get: operations["getCompanyEmployees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company/incomechart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get your company's income chart
+         * @description Requires limited access key. <br>Only available to the company director.<br>Returns the income of the last month by default, or the full history of the company with the 'full' category.<br>The totals cover the returned days.
+         */
+        get: operations["getMyCompanyIncomeChart"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3848,7 +3929,7 @@ export interface paths {
         };
         /**
          * Get races
-         * @description Requires public access key. <br>Returns a list of races, ordered by race start timestamp. <br>The 'available' category returns only custom races which have not started yet and can still be joined; 'from' and 'to' are ignored for this category.
+         * @description Requires public access key. <br>Returns a list of races, ordered by race start timestamp. <br>Official races are only listed once they have started. <br>The 'available' category returns only custom races which have not started yet and can still be joined; 'from' and 'to' are ignored for this category.
          */
         get: operations["getRacingRaces"];
         put?: never;
@@ -4499,6 +4580,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/torn/itembonuses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get information about weapon and armor bonuses
+         * @description Requires public key.<br>For weapon bonuses, 'items' lists the weapons a bonus can appear on: the weapons that can be generated with it as a random bonus, and the weapons that always have it.<br>For armor bonuses, 'items' lists the armor pieces that have the bonus.
+         */
+        get: operations["getTornItemBonuses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/torn/{ids}/itembonuses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get information about specific weapon and armor bonuses
+         * @description Requires public key.<br>For weapon bonuses, 'items' lists the weapons a bonus can appear on: the weapons that can be generated with it as a random bonus, and the weapons that always have it.<br>For armor bonuses, 'items' lists the armor pieces that have the bonus.
+         */
+        get: operations["getTornItemBonusesSpecific"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/torn/{ids}/itemdetails": {
         parameters: {
             query?: never;
@@ -4928,7 +5049,7 @@ export interface paths {
         };
         /**
          * Get specific stock with chart history
-         * @description Requires public access key. <br>
+         * @description Requires public access key. <br>The 'cat' parameter selects the period of 'chart.history', which is the last hour by default.
          */
         get: operations["getSpecificTornStock"];
         put?: never;
@@ -5110,6 +5231,8 @@ export interface components {
         /** @enum {string} */
         CompanyNewsCategory: "main" | "funds" | "training" | "employees" | "all";
         /** @enum {string} */
+        CompanyIncomeChartCategoryEnum: "month" | "full";
+        /** @enum {string} */
         FactionRankEnum: "Unranked" | "Bronze" | "Silver" | "Gold" | "Platinum" | "Diamond";
         /** @enum {string} */
         UserCrimeUniquesRewardAmmoEnum: "standard" | "special";
@@ -5141,6 +5264,8 @@ export interface components {
         WeaponBonusEnum: "Any" | "Double" | "Yellow" | "Orange" | "Red" | "Achilles" | "Assassinate" | "Backstab" | "Berserk" | "Bleed" | "Blindfire" | "Blindside" | "Bloodlust" | "Burn" | "Comeback" | "Conserve" | "Cripple" | "Crusher" | "Cupid" | "Deadeye" | "Deadly" | "Demoralize" | "Disarm" | "Double-edged" | "Double Tap" | "Emasculate" | "Empower" | "Eviscerate" | "Execute" | "Expose" | "Finale" | "Focus" | "Freeze" | "Frenzy" | "Fury" | "Grace" | "Hazardous" | "Home run" | "Irradiate" | "Lacerate" | "Motivation" | "Paralyze" | "Parry" | "Penetrate" | "Plunder" | "Poison" | "Powerful" | "Proficience" | "Puncture" | "Quicken" | "Rage" | "Revitalize" | "Roshambo" | "Shock" | "Sleep" | "Slow" | "Smash" | "Smurf" | "Specialist" | "Spray" | "Storage" | "Stricken" | "Stun" | "Suppress" | "Sure Shot" | "Throttle" | "Toxin" | "Warlord" | "Weaken" | "Wind-up" | "Wither";
         /** @enum {string} */
         UserListEnum: "Friends" | "Enemies" | "Targets";
+        /** @enum {string} */
+        UserPlayerListsCategoryEnum: "friends" | "enemies" | "targets" | "ignored" | "ignoredby";
         /** @enum {string} */
         JobPositionCasinoEnum: "Gaming Consultant" | "Marketing Manager" | "Revenue Manager" | "Casino Manager" | "Casino President" | "Dealer";
         /** @enum {string} */
@@ -5205,6 +5330,8 @@ export interface components {
         CityShopId: number;
         /** Format: int32 */
         AmmoId: number;
+        /** Format: int32 */
+        ItemBonusId: number;
         /** Format: int32 */
         RankedWarId: number;
         /** Format: int32 */
@@ -5293,7 +5420,7 @@ export interface components {
         };
         RequestMetadataWithLinksAndNanostamp: {
             links: components["schemas"]["RequestLinks"];
-            /** @description Nanosecond paging cursor. Send it back (without `to`) as the next request's `nanostamp` to continue from the exact position; also bypasses the limitation when 100 or more logs share the same second. */
+            /** @description Nanosecond paging cursor. Send it back (without `to`) as the next request's `nanostamp` to continue from the exact position; also bypasses the limitation when 100 or more entries share the same second. */
             nanostamp?: string;
         };
         /**
@@ -5633,7 +5760,7 @@ export interface components {
             reports: components["schemas"]["Report"][];
             _metadata: components["schemas"]["RequestMetadataWithLinks"];
         };
-        SelectionCategoryEnum: components["schemas"]["ReportTypeEnum"] | components["schemas"]["UserListEnum"] | components["schemas"]["PersonalStatsCategoryEnum"] | components["schemas"]["RacingRaceTypeEnum"];
+        SelectionCategoryEnum: components["schemas"]["ReportTypeEnum"] | components["schemas"]["UserListEnum"] | components["schemas"]["UserPlayerListsCategoryEnum"] | components["schemas"]["PersonalStatsCategoryEnum"] | components["schemas"]["RacingRaceTypeEnum"];
         ErrorUnknown: {
             /**
              * Format: int32
@@ -6112,6 +6239,20 @@ export interface components {
         UserTravelInventoryResponse: {
             travelinventory: components["schemas"]["UserTravelInventory"];
         };
+        UserReferral: {
+            id: components["schemas"]["UserId"];
+            name: string;
+            /** Format: int32 */
+            level: number;
+            status: components["schemas"]["UserStatus"];
+            /** Format: int32 */
+            signed_up: number;
+            last_action: components["schemas"]["UserLastAction"];
+        };
+        UserReferralsResponse: {
+            referrals: components["schemas"]["UserReferral"][];
+            _metadata: components["schemas"]["RequestMetadataWithLinksAndTotal"];
+        };
         UserTradeResponse: {
             trade: components["schemas"]["UserTradeDetailed"];
         };
@@ -6414,6 +6555,20 @@ export interface components {
         };
         UserBarsResponse: {
             bars: components["schemas"]["UserBars"];
+        };
+        UserBloodTypeBag: {
+            id: components["schemas"]["ItemId"];
+            name: string;
+        };
+        UserBloodType: {
+            /** @enum {string} */
+            type: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+            bag: components["schemas"]["UserBloodTypeBag"];
+            compatible_bags: components["schemas"]["UserBloodTypeBag"][];
+        };
+        UserBloodTypeResponse: {
+            /** @description Null if the user has not withdrawn blood yet. */
+            bloodtype: components["schemas"]["UserBloodType"] | null;
         };
         UserNewEventsResponse: {
             events: components["schemas"]["UserEvent"][];
@@ -7264,6 +7419,21 @@ export interface components {
         UserOrganizedCrimeResponse: {
             organizedCrime: components["schemas"]["FactionCrime"] | components["schemas"]["UserOrganizedCrimeError"] | null;
         };
+        UserPlayerList: {
+            id: components["schemas"]["UserId"];
+            /** @description Null if the user is added without a description, if the key is not a full access key or a custom key with sensitive data enabled, or if the category is 'ignored' or 'ignoredby'. */
+            description: string | null;
+            name: string;
+            /** Format: int32 */
+            level: number;
+            faction_id: components["schemas"]["FactionId"] | null;
+            last_action: components["schemas"]["UserLastAction"];
+            status: components["schemas"]["UserStatus"];
+        };
+        UserPlayerListsResponse: {
+            playerlists: components["schemas"]["UserPlayerList"][];
+            _metadata: components["schemas"]["RequestMetadataWithLinks"];
+        };
         UserList: {
             id: components["schemas"]["UserId"];
             name: string;
@@ -7277,7 +7447,7 @@ export interface components {
             list: components["schemas"]["UserList"][];
             _metadata: components["schemas"]["RequestMetadataWithLinks"];
         };
-        UserSelectionName: ("ammo" | "attacks" | "attacksfull" | "auctionhouse" | "bars" | "basic" | "battlestats" | "bazaar" | "bounties" | "calendar" | "casino" | "competition" | "cooldowns" | "crimes" | "criminalrecord" | "discord" | "display" | "education" | "enlistedcars" | "equipment" | "events" | "faction" | "forumfeed" | "forumfriends" | "forumposts" | "forumsubscribedthreads" | "forumthreads" | "gym" | "halloween" | "hof" | "honors" | "icons" | "inventory" | "itemmarket" | "itemmods" | "job" | "jobpoints" | "jobranks" | "list" | "log" | "medals" | "merits" | "messages" | "missions" | "money" | "networth" | "newevents" | "newmessages" | "notifications" | "organizedcrime" | "organizedcrimes" | "perks" | "personalstats" | "profile" | "properties" | "property" | "races" | "racingrecords" | "refills" | "reports" | "revives" | "revivesfull" | "skills" | "stocks" | "trade" | "trades" | "travel" | "travelinventory" | "virus" | "weaponexp" | "workstats" | "lookup" | "timestamp") | string;
+        UserSelectionName: ("ammo" | "attacks" | "attacksfull" | "auctionhouse" | "bars" | "basic" | "battlestats" | "bazaar" | "bloodtype" | "bounties" | "calendar" | "casino" | "competition" | "cooldowns" | "crimes" | "criminalrecord" | "discord" | "display" | "education" | "enlistedcars" | "equipment" | "events" | "faction" | "forumfeed" | "forumfriends" | "forumposts" | "forumsubscribedthreads" | "forumthreads" | "gym" | "halloween" | "hof" | "honors" | "icons" | "inventory" | "itemmarket" | "itemmods" | "job" | "jobpoints" | "jobranks" | "list" | "log" | "medals" | "merits" | "messages" | "missions" | "money" | "networth" | "newevents" | "newmessages" | "notifications" | "organizedcrime" | "organizedcrimes" | "perks" | "personalstats" | "playerlists" | "profile" | "properties" | "property" | "races" | "racingrecords" | "referrals" | "refills" | "reports" | "revives" | "revivesfull" | "skills" | "stocks" | "trade" | "trades" | "travel" | "travelinventory" | "virus" | "weaponexp" | "workstats" | "lookup" | "timestamp") | string;
         UserLookupResponse: {
             selections: components["schemas"]["UserSelectionName"][];
         };
@@ -7440,7 +7610,7 @@ export interface components {
             price: number;
             /** Format: int32 */
             bids: number;
-            item: components["schemas"]["AuctionHouseStackableItem"] | components["schemas"]["TornItemDetails"];
+            item: components["schemas"]["AuctionHouseStackableItem"] | components["schemas"]["AuctionHouseItemDetails"];
         };
         UserAuctionHouseResponse: {
             auctionhouse: components["schemas"]["UserAuctionHouseListing"][];
@@ -8392,9 +8562,9 @@ export interface components {
             /**
              * Format: int32
              * @deprecated
-             * @description This field is no longer needed as there's 'label' field now.<br>This field will be removed on 1st of June 2026.
+             * @description This field is no longer needed as there's 'label' field now.<br>This field will be removed on 1st of January 2027.
              */
-            number: number;
+            number?: number;
         };
         FactionRaidReportFaction: {
             id: components["schemas"]["FactionId"];
@@ -8892,6 +9062,10 @@ export interface components {
             news: components["schemas"]["News"][];
             _metadata: components["schemas"]["RequestMetadataWithLinks"];
         };
+        FactionNewsResponse: {
+            news: components["schemas"]["News"][];
+            _metadata: components["schemas"]["RequestMetadataWithLinksAndNanostamp"];
+        };
         FactionRaidsResponse: {
             raids: components["schemas"]["FactionRaidWarfare"][];
             _metadata: components["schemas"]["RequestMetadataWithLinks"];
@@ -9083,6 +9257,7 @@ export interface components {
         };
         FactionCrimeUser: {
             id: components["schemas"]["UserId"];
+            name: string;
             /** @description This field will be null for old crimes. */
             outcome: components["schemas"]["FactionCrimeUserOutcome"] | null;
             /** @description This field is only populated for crimes completed after 25/07/2025 and only if the outcome is 'Jailed' or 'Hospitalized'. */
@@ -9113,6 +9288,8 @@ export interface components {
              * @description Total percentage split between all participants.
              */
             percentage: number;
+            /** @description Total money split between all participants. Null if the rewards included items. */
+            amount: number | null;
             paid_by: components["schemas"]["UserId"];
             /** Format: int32 */
             paid_at: number;
@@ -9388,7 +9565,7 @@ export interface components {
                 }[];
             };
         };
-        CompanySelectionName: ("applications" | "companies" | "employees" | "news" | "profile" | "stock" | "lookup" | "timestamp") | string;
+        CompanySelectionName: ("applications" | "companies" | "employees" | "incomechart" | "news" | "profile" | "stock" | "lookup" | "timestamp") | string;
         CompanyLookupResponse: {
             selections: components["schemas"]["CompanySelectionName"][];
         };
@@ -9560,6 +9737,34 @@ export interface components {
         CompanyEmployeePosition: {
             id: components["schemas"]["CompanyPositionId"];
             name: string;
+        };
+        CompanyIncomeChartStock: {
+            id: components["schemas"]["CompanyStockId"];
+            /** Format: int64 */
+            income: number;
+            /** Format: int64 */
+            amount: number;
+        };
+        CompanyIncomeChartDay: {
+            /** Format: int32 */
+            timestamp: number;
+            /** Format: int64 */
+            income: number;
+            stock: components["schemas"]["CompanyIncomeChartStock"][];
+        };
+        CompanyIncomeChartTotals: {
+            /** Format: int64 */
+            income: number;
+            /** Format: int64 */
+            amount: number;
+            stock: components["schemas"]["CompanyIncomeChartStock"][];
+        };
+        CompanyIncomeChart: {
+            chart: components["schemas"]["CompanyIncomeChartDay"][];
+            totals: components["schemas"]["CompanyIncomeChartTotals"];
+        };
+        CompanyIncomeChartResponse: {
+            incomechart: components["schemas"]["CompanyIncomeChart"];
         };
         CompanyStockResponse: {
             stock: components["schemas"]["CompanyStockItem"][];
@@ -9812,6 +10017,20 @@ export interface components {
             name: string;
             type: components["schemas"]["TornItemTypeEnum"];
         };
+        AuctionHouseItemDetails: {
+            id: components["schemas"]["ItemId"];
+            uid: components["schemas"]["ItemUid"];
+            name: string;
+            type: components["schemas"]["TornItemTypeEnum"];
+            /** @description 'sub_type' is null when the item has no weapon type. */
+            sub_type: components["schemas"]["TornItemWeaponTypeEnum"] | null;
+            /** @description 'stats' is null for temporary items and when the item no longer exists. */
+            stats: components["schemas"]["ItemMarketListingItemStats"] | null;
+            /** @description 'bonuses' is null when the item no longer exists. */
+            bonuses: components["schemas"]["ItemMarketListingItemBonus"][] | null;
+            /** @description 'rarity' is null when the item has no rarity or no longer exists. */
+            rarity: ("yellow" | "orange" | "red") | null;
+        };
         AuctionHouseListing: {
             id: components["schemas"]["AuctionListingId"];
             seller: components["schemas"]["BasicUser"];
@@ -9825,7 +10044,7 @@ export interface components {
             price: number;
             /** Format: int32 */
             bids: number;
-            item: components["schemas"]["AuctionHouseStackableItem"] | components["schemas"]["TornItemDetails"];
+            item: components["schemas"]["AuctionHouseStackableItem"] | components["schemas"]["AuctionHouseItemDetails"];
         };
         AuctionHouseListingResponse: {
             auctionhouselisting: components["schemas"]["AuctionHouseListing"];
@@ -10721,6 +10940,8 @@ export interface components {
         TornMuseumResponse: {
             museum: components["schemas"]["TornMuseumSet"][];
         };
+        /** @enum {string} */
+        TornStockChartCategoryEnum: "hour" | "day" | "week" | "month" | "year" | "full";
         TornStockDetailed: components["schemas"]["TornStock"] & {
             chart: {
                 performance: {
@@ -11163,6 +11384,18 @@ export interface components {
         TornItemAmmoResponse: {
             itemammo: components["schemas"]["TornItemAmmo"][];
         };
+        /** @enum {string} */
+        TornItemBonusTypeEnum: "Weapon" | "Armor";
+        TornItemBonus: {
+            id: components["schemas"]["ItemBonusId"];
+            name: string;
+            description: string;
+            type: components["schemas"]["TornItemBonusTypeEnum"];
+            items: components["schemas"]["ItemId"][];
+        };
+        TornItemBonusesResponse: {
+            itembonuses: components["schemas"]["TornItemBonus"][];
+        };
         TornItemMods: {
             id: components["schemas"]["ItemModId"];
             name: string;
@@ -11286,7 +11519,7 @@ export interface components {
         TornFactionTreeResponse: {
             factionTree: components["schemas"]["TornFactionTree"][];
         };
-        TornSelectionName: ("attacklog" | "bank" | "bounties" | "calendar" | "cards" | "cityshops" | "companies" | "crimes" | "education" | "elimination" | "eliminationteam" | "factionhof" | "factiontree" | "gyms" | "halloween" | "headlines" | "hof" | "honors" | "itemammo" | "itemdetails" | "itemmods" | "items" | "itemstats" | "logcategories" | "logtypes" | "medals" | "merits" | "museum" | "organizedcrimes" | "pokertables" | "properties" | "rankedwartemplates" | "rockpaperscissors" | "searchforcash" | "shoplifting" | "stats" | "stocks" | "subcrimes" | "territory" | "lookup" | "timestamp" | "competition" | "organisedcrimes") | string;
+        TornSelectionName: ("attacklog" | "bank" | "bounties" | "calendar" | "cards" | "cityshops" | "companies" | "crimes" | "education" | "elimination" | "eliminationteam" | "factionhof" | "factiontree" | "gyms" | "halloween" | "headlines" | "hof" | "honors" | "itemammo" | "itembonuses" | "itemdetails" | "itemmods" | "items" | "itemstats" | "logcategories" | "logtypes" | "medals" | "merits" | "museum" | "organizedcrimes" | "pokertables" | "properties" | "rankedwartemplates" | "rockpaperscissors" | "searchforcash" | "shoplifting" | "stats" | "stocks" | "subcrimes" | "territory" | "lookup" | "timestamp" | "competition" | "organisedcrimes") | string;
         TornLookupResponse: {
             selections: components["schemas"]["TornSelectionName"][];
         };
@@ -11439,7 +11672,7 @@ export interface components {
         /**
          * @description A filtering query parameter allowing a comma-separated list of filters. <br>
          *      *  Filters in this selection reflect on-site filters, and they can be:
-         *      *  One of: `married`, `notMarried`, `traveling`, `notTraveling`, `inFaction`, `notInFaction`, `inCompany`, `notInCompany`, `inHospital`, `notInHospital`, `inJail`, `notInJail`, `inFederalJail`, `notInFederalJail`
+         *      *  One of: `married`, `notMarried`, `traveling`, `notTraveling`, `inFaction`, `notInFaction`, `inCompany`, `notInCompany`, `inHospital`, `notInHospital`, `inJail`, `notInJail`, `inFederalJail`, `notInFederalJail`, `isOkay`, `notIsOkay`
          *      *  Additionally, one of last action: `lastActionNow`, `lastActionRecent`, `lastActionHourAgo`, `lastActionDayAgo`, `lastActionWeekAgo`, `lastActionMonthAgo`, `lastActionYearAgo`
          *      *  Additionally, one of gender: `male`, `female`, `enby`
          *      *  Any dynamic option: `fieldName`+`condition`+`number`. Each dynamic filter is made out of 3 parts separated by colon `:`:
@@ -11453,7 +11686,7 @@ export interface components {
          *      * `filters=factions:1;2;3`,
          *      * `filters=level:=:100,lastActionYearAgo,male,inFaction,offences:>=:1000,offences:<=:1000000,daysOld:>:500,daysOld:<:7000`
          */
-        ApiUserSearchFilter: (("married" | "notMarried" | "traveling" | "notTraveling" | "inFaction" | "notInFaction" | "inCompany" | "notInCompany" | "inHospital" | "notInHospital" | "inJail" | "notInJail" | "inFederalJail" | "notInFederalJail" | "male" | "female" | "enby" | "lastActionNow" | "lastActionRecent" | "lastActionHourAgo" | "lastActionDayAgo" | "lastActionWeekAgo" | "lastActionMonthAgo" | "lastActionYearAgo") | string)[];
+        ApiUserSearchFilter: (("married" | "notMarried" | "traveling" | "notTraveling" | "inFaction" | "notInFaction" | "inCompany" | "notInCompany" | "inHospital" | "notInHospital" | "inJail" | "notInJail" | "inFederalJail" | "notInFederalJail" | "isOkay" | "notIsOkay" | "male" | "female" | "enby" | "lastActionNow" | "lastActionRecent" | "lastActionHourAgo" | "lastActionDayAgo" | "lastActionWeekAgo" | "lastActionMonthAgo" | "lastActionYearAgo") | string)[];
         /** @description API key (Public).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
         ApiKeyPublic: string;
         /** @description API key (Minimal).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
@@ -11466,13 +11699,13 @@ export interface components {
         ApiTimestamp: number | string;
         /** @description Timestamp to get the data in specific point in time */
         ApiTimestampSpecificPointInTime: number | string;
-        /** @description Nanosecond cursor for user/log pagination, returned as `_metadata.nanostamp`. Pass it back (without `to`) to continue from the exact position with no skipped or repeated logs; it also bypasses the limitation when more than 100 logs share the same second. */
+        /** @description Nanosecond cursor for pagination, returned as `_metadata.nanostamp`. Pass it back (without `to`) to continue from the exact position with no skipped or repeated entries; it also bypasses the limitation when more than 100 entries share the same second. */
         ApiNanostamp: string;
         /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
         ApiAttacksRevivesSortBy: "timestamp" | "id";
         /**
          * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-         *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+         *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
          */
         ApiFiltersIncomingOutgoing: components["schemas"]["ApiFiltersAttacksRevivesEnum"][];
         /** @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. */
@@ -11491,6 +11724,7 @@ export interface components {
          *      * `filters=destroyed`,
          *      * `filters=notDestroyed,recruiting`,
          *      * `filters=respect:>=:20000,id:<:100,notRecruiting`
+         *      * Note: the `membersMax` filter can use an outdated member capacity for some factions, so a faction may be missing from the results even though its `members_max` matches the filter.
          */
         ApiFactionSearchFilter: (("destroyed" | "notDestroyed" | "recruiting" | "notRecruiting") | string)[];
         /** @description Comment for your tool/service/bot/website to be visible in the logs. */
@@ -11583,7 +11817,7 @@ export interface operations {
             query?: {
                 /**
                  * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
                  */
                 filters?: components["parameters"]["ApiFiltersIncomingOutgoing"];
                 /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
@@ -11632,7 +11866,7 @@ export interface operations {
             query?: {
                 /**
                  * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
                  */
                 filters?: components["parameters"]["ApiFiltersIncomingOutgoing"];
                 /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
@@ -11896,6 +12130,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserBattleStatsResponse"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    getMyBloodType: {
+        parameters: {
+            query?: {
+                /** @description Timestamp to bypass cache */
+                timestamp?: components["parameters"]["ApiTimestamp"];
+                /** @description Comment for your tool/service/bot/website to be visible in the logs. */
+                comment?: components["parameters"]["ApiComment"];
+                /** @description API key (Minimal).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
+                key?: components["parameters"]["ApiKeyMinimal"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserBloodTypeResponse"];
                 };
             };
             400: components["responses"]["Error400"];
@@ -13496,7 +13765,7 @@ export interface operations {
                 from?: components["parameters"]["ApiFromLog"];
                 /** @description Timestamp to bypass cache */
                 timestamp?: components["parameters"]["ApiTimestamp"];
-                /** @description Nanosecond cursor for user/log pagination, returned as `_metadata.nanostamp`. Pass it back (without `to`) to continue from the exact position with no skipped or repeated logs; it also bypasses the limitation when more than 100 logs share the same second. */
+                /** @description Nanosecond cursor for pagination, returned as `_metadata.nanostamp`. Pass it back (without `to`) to continue from the exact position with no skipped or repeated entries; it also bypasses the limitation when more than 100 entries share the same second. */
                 nanostamp?: components["parameters"]["ApiNanostamp"];
                 /** @description Comment for your tool/service/bot/website to be visible in the logs. */
                 comment?: components["parameters"]["ApiComment"];
@@ -14077,6 +14346,49 @@ export interface operations {
             503: components["responses"]["Error503"];
         };
     };
+    getMyPlayerLists: {
+        parameters: {
+            query: {
+                /** @description Select list type */
+                cat: components["schemas"]["UserPlayerListsCategoryEnum"];
+                /** @description Determines if fields include HTML or not ('Hospitalized by <a href=...>user</a>' vs 'Hospitalized by user'). */
+                striptags?: components["parameters"]["ApiStripTagsTrue"];
+                limit?: components["parameters"]["ApiLimit50"];
+                offset?: components["parameters"]["ApiOffsetNoDefault"];
+                /** @description Sort rows from newest to oldest<br>Default ordering is ascending */
+                sort?: components["parameters"]["ApiSortAsc"];
+                /** @description Timestamp to bypass cache */
+                timestamp?: components["parameters"]["ApiTimestamp"];
+                /** @description Comment for your tool/service/bot/website to be visible in the logs. */
+                comment?: components["parameters"]["ApiComment"];
+                /** @description API key (Limited).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
+                key?: components["parameters"]["ApiKeyLimited"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserPlayerListsResponse"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
     getMyProfile: {
         parameters: {
             query?: {
@@ -14387,6 +14699,45 @@ export interface operations {
             503: components["responses"]["Error503"];
         };
     };
+    getMyReferrals: {
+        parameters: {
+            query?: {
+                /** @description Determines if fields include HTML or not ('Hospitalized by <a href=...>user</a>' vs 'Hospitalized by user'). */
+                striptags?: components["parameters"]["ApiStripTagsTrue"];
+                limit?: components["parameters"]["ApiLimit100"];
+                offset?: components["parameters"]["ApiOffset"];
+                /** @description Timestamp to bypass cache */
+                timestamp?: components["parameters"]["ApiTimestamp"];
+                /** @description Comment for your tool/service/bot/website to be visible in the logs. */
+                comment?: components["parameters"]["ApiComment"];
+                /** @description API key (Minimal).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
+                key?: components["parameters"]["ApiKeyMinimal"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserReferralsResponse"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
     getMyRefills: {
         parameters: {
             query?: {
@@ -14470,7 +14821,7 @@ export interface operations {
             query?: {
                 /**
                  * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
                  */
                 filters?: components["parameters"]["ApiFiltersIncomingOutgoing"];
                 /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
@@ -14521,7 +14872,7 @@ export interface operations {
             query?: {
                 /**
                  * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
                  */
                 filters?: components["parameters"]["ApiFiltersIncomingOutgoing"];
                 /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
@@ -14610,7 +14961,7 @@ export interface operations {
                 /**
                  * @description A filtering query parameter allowing a comma-separated list of filters. <br>
                  *      *  Filters in this selection reflect on-site filters, and they can be:
-                 *      *  One of: `married`, `notMarried`, `traveling`, `notTraveling`, `inFaction`, `notInFaction`, `inCompany`, `notInCompany`, `inHospital`, `notInHospital`, `inJail`, `notInJail`, `inFederalJail`, `notInFederalJail`
+                 *      *  One of: `married`, `notMarried`, `traveling`, `notTraveling`, `inFaction`, `notInFaction`, `inCompany`, `notInCompany`, `inHospital`, `notInHospital`, `inJail`, `notInJail`, `inFederalJail`, `notInFederalJail`, `isOkay`, `notIsOkay`
                  *      *  Additionally, one of last action: `lastActionNow`, `lastActionRecent`, `lastActionHourAgo`, `lastActionDayAgo`, `lastActionWeekAgo`, `lastActionMonthAgo`, `lastActionYearAgo`
                  *      *  Additionally, one of gender: `male`, `female`, `enby`
                  *      *  Any dynamic option: `fieldName`+`condition`+`number`. Each dynamic filter is made out of 3 parts separated by colon `:`:
@@ -14625,6 +14976,8 @@ export interface operations {
                  *      * `filters=level:=:100,lastActionYearAgo,male,inFaction,offences:>=:1000,offences:<=:1000000,daysOld:>:500,daysOld:<:7000`
                  */
                 filters?: components["parameters"]["ApiUserSearchFilter"];
+                /** @description Field used for sorting. Default is 'name', which orders by best match when searching by name. <br>Ascending 'age' returns the youngest players first. <br>Pagination cursors only work with the 'sortby' they were issued for. */
+                sortby?: "name" | "level" | "last_action" | "age";
                 offset?: components["parameters"]["ApiOffset"];
                 /** @description Sorted by the greatest timestamps */
                 sort?: components["parameters"]["ApiSort"];
@@ -15076,7 +15429,7 @@ export interface operations {
                 /** @description Sorted by the greatest timestamps */
                 sort?: components["parameters"]["ApiSort"];
                 /** @description Selection category. Can belong to one of the specified types. */
-                cat?: components["schemas"]["ReportTypeEnum"] | components["schemas"]["UserListEnum"] | components["schemas"]["PersonalStatsCategoryEnum"] | components["schemas"]["RacingRaceTypeEnum"] | components["schemas"]["TornInventoryItemType"] | components["schemas"]["TradeCategoryEnum"];
+                cat?: components["schemas"]["ReportTypeEnum"] | components["schemas"]["UserListEnum"] | components["schemas"]["UserPlayerListsCategoryEnum"] | components["schemas"]["PersonalStatsCategoryEnum"] | components["schemas"]["RacingRaceTypeEnum"] | components["schemas"]["TornInventoryItemType"] | components["schemas"]["TradeCategoryEnum"];
                 /** @description Selection stat */
                 stat?: components["schemas"]["PersonalStatsStatName"][];
                 /** @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. */
@@ -15103,7 +15456,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserCrimesResponse"] | components["schemas"]["UserWeaponExpResponse"] | components["schemas"]["UserAmmoResponse"] | components["schemas"]["UserDiscordResponse"] | components["schemas"]["UserRacesResponse"] | components["schemas"]["UserEnlistedCarsResponse"] | components["schemas"]["UserForumPostsResponse"] | components["schemas"]["UserForumThreadsResponse"] | components["schemas"]["UserForumSubscribedThreadsResponse"] | components["schemas"]["UserForumFeedResponse"] | components["schemas"]["UserForumFriendsResponse"] | components["schemas"]["UserPropertyResponse"] | components["schemas"]["ReportsResponse"] | components["schemas"]["UserHofResponse"] | components["schemas"]["UserCalendarResponse"] | components["schemas"]["UserRacingRecordsResponse"] | components["schemas"]["UserEducationResponse"] | components["schemas"]["UserStocksResponse"] | components["schemas"]["UserBountiesResponse"] | components["schemas"]["UserJobRanksResponse"] | components["schemas"]["UserPropertiesResponse"] | components["schemas"]["UserBasicResponse"] | components["schemas"]["RevivesResponse"] | components["schemas"]["UserHonorsResponse"] | components["schemas"]["UserHonorsDetailedResponse"] | components["schemas"]["UserMedalsResponse"] | components["schemas"]["UserMedalsDetailedResponse"] | components["schemas"]["UserMeritsResponse"] | components["schemas"]["RevivesFullResponse"] | components["schemas"]["UserProfileResponse"] | components["schemas"]["UserJobResponse"] | components["schemas"]["UserFactionResponse"] | components["schemas"]["UserCompetitionResponse"] | components["schemas"]["UserIconsResponse"] | components["schemas"]["UserItemMarketResponse"] | components["schemas"]["UserListResponse"] | components["schemas"]["UserEquipmentResponse"] | components["schemas"]["UserMissionsResponse"] | components["schemas"]["UserPersonalStatsResponse"] | components["schemas"]["UserOrganizedCrimeResponse"] | components["schemas"]["UserItemModsResponse"] | components["schemas"]["AttacksResponse"] | components["schemas"]["UserBarsResponse"] | components["schemas"]["UserCooldownsResponse"] | components["schemas"]["UserNotificationsResponse"] | components["schemas"]["UserPerksResponse"] | components["schemas"]["UserRefillsResponse"] | components["schemas"]["UserTravelResponse"] | components["schemas"]["UserTravelInventoryResponse"] | components["schemas"]["UserVirusResponse"] | components["schemas"]["AttacksFullResponse"] | components["schemas"]["UserCasinoResponse"] | components["schemas"]["UserHalloweenResponse"] | components["schemas"]["UserNetworthResponse"] | components["schemas"]["UserMoneyResponse"] | components["schemas"]["UserJobPointsResponse"] | components["schemas"]["UserWorkStatsResponse"] | components["schemas"]["UserSkillsResponse"] | components["schemas"]["UserBattleStatsResponse"] | components["schemas"]["UserGymResponse"] | components["schemas"]["UserTradeResponse"] | components["schemas"]["UserTradesResponse"] | components["schemas"]["UserNewEventsResponse"] | components["schemas"]["UserEventsResponse"] | components["schemas"]["UserMessagesResponse"] | components["schemas"]["UserNewMessagesResponse"] | components["schemas"]["UserInventoryResponse"] | components["schemas"]["UserBazaarResponse"] | components["schemas"]["UserDisplayResponse"] | components["schemas"]["UserAuctionHouseResponse"] | components["schemas"]["UserCriminalRecordResponse"] | components["schemas"]["UserLookupResponse"] | components["schemas"]["TimestampResponse"];
+                    "application/json": components["schemas"]["UserCrimesResponse"] | components["schemas"]["UserWeaponExpResponse"] | components["schemas"]["UserAmmoResponse"] | components["schemas"]["UserDiscordResponse"] | components["schemas"]["UserRacesResponse"] | components["schemas"]["UserEnlistedCarsResponse"] | components["schemas"]["UserForumPostsResponse"] | components["schemas"]["UserForumThreadsResponse"] | components["schemas"]["UserForumSubscribedThreadsResponse"] | components["schemas"]["UserForumFeedResponse"] | components["schemas"]["UserForumFriendsResponse"] | components["schemas"]["UserPropertyResponse"] | components["schemas"]["ReportsResponse"] | components["schemas"]["UserHofResponse"] | components["schemas"]["UserCalendarResponse"] | components["schemas"]["UserRacingRecordsResponse"] | components["schemas"]["UserEducationResponse"] | components["schemas"]["UserStocksResponse"] | components["schemas"]["UserBountiesResponse"] | components["schemas"]["UserJobRanksResponse"] | components["schemas"]["UserPropertiesResponse"] | components["schemas"]["UserBasicResponse"] | components["schemas"]["RevivesResponse"] | components["schemas"]["UserHonorsResponse"] | components["schemas"]["UserHonorsDetailedResponse"] | components["schemas"]["UserMedalsResponse"] | components["schemas"]["UserMedalsDetailedResponse"] | components["schemas"]["UserMeritsResponse"] | components["schemas"]["RevivesFullResponse"] | components["schemas"]["UserProfileResponse"] | components["schemas"]["UserJobResponse"] | components["schemas"]["UserFactionResponse"] | components["schemas"]["UserCompetitionResponse"] | components["schemas"]["UserIconsResponse"] | components["schemas"]["UserItemMarketResponse"] | components["schemas"]["UserListResponse"] | components["schemas"]["UserPlayerListsResponse"] | components["schemas"]["UserEquipmentResponse"] | components["schemas"]["UserMissionsResponse"] | components["schemas"]["UserPersonalStatsResponse"] | components["schemas"]["UserOrganizedCrimeResponse"] | components["schemas"]["UserItemModsResponse"] | components["schemas"]["AttacksResponse"] | components["schemas"]["UserBarsResponse"] | components["schemas"]["UserBloodTypeResponse"] | components["schemas"]["UserCooldownsResponse"] | components["schemas"]["UserNotificationsResponse"] | components["schemas"]["UserPerksResponse"] | components["schemas"]["UserReferralsResponse"] | components["schemas"]["UserRefillsResponse"] | components["schemas"]["UserTravelResponse"] | components["schemas"]["UserTravelInventoryResponse"] | components["schemas"]["UserVirusResponse"] | components["schemas"]["AttacksFullResponse"] | components["schemas"]["UserCasinoResponse"] | components["schemas"]["UserHalloweenResponse"] | components["schemas"]["UserNetworthResponse"] | components["schemas"]["UserMoneyResponse"] | components["schemas"]["UserJobPointsResponse"] | components["schemas"]["UserWorkStatsResponse"] | components["schemas"]["UserSkillsResponse"] | components["schemas"]["UserBattleStatsResponse"] | components["schemas"]["UserGymResponse"] | components["schemas"]["UserTradeResponse"] | components["schemas"]["UserTradesResponse"] | components["schemas"]["UserNewEventsResponse"] | components["schemas"]["UserEventsResponse"] | components["schemas"]["UserMessagesResponse"] | components["schemas"]["UserNewMessagesResponse"] | components["schemas"]["UserInventoryResponse"] | components["schemas"]["UserBazaarResponse"] | components["schemas"]["UserDisplayResponse"] | components["schemas"]["UserAuctionHouseResponse"] | components["schemas"]["UserCriminalRecordResponse"] | components["schemas"]["UserLookupResponse"] | components["schemas"]["TimestampResponse"];
                 };
             };
             400: components["responses"]["Error400"];
@@ -15156,7 +15509,7 @@ export interface operations {
             query?: {
                 /**
                  * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
                  */
                 filters?: components["parameters"]["ApiFiltersIncomingOutgoing"];
                 /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
@@ -15205,7 +15558,7 @@ export interface operations {
             query?: {
                 /**
                  * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
                  */
                 filters?: components["parameters"]["ApiFiltersIncomingOutgoing"];
                 /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
@@ -15675,7 +16028,7 @@ export interface operations {
                 sortby?: "created_at" | "executed_at" | "ready_at" | "expired_at";
                 /**
                  * @deprecated
-                 * @description Replaced with 'sortby' query parameter. Will be removed on 1st of July 2027.
+                 * @description Replaced with 'sortby' query parameter. Will be removed on 1st of June 2027.
                  */
                 filters?: "created_at" | "executed_at" | "ready_at" | "expired_at";
                 limit?: components["parameters"]["ApiLimit100Default20"];
@@ -16033,6 +16386,8 @@ export interface operations {
                 cat: components["schemas"]["FactionNewsCategory"];
                 /** @description Timestamp to bypass cache */
                 timestamp?: components["parameters"]["ApiTimestamp"];
+                /** @description Nanosecond cursor for pagination, returned as `_metadata.nanostamp`. Pass it back (without `to`) to continue from the exact position with no skipped or repeated entries; it also bypasses the limitation when more than 100 entries share the same second. */
+                nanostamp?: components["parameters"]["ApiNanostamp"];
                 /** @description Comment for your tool/service/bot/website to be visible in the logs. */
                 comment?: components["parameters"]["ApiComment"];
                 /** @description API key (Minimal).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
@@ -16050,7 +16405,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NewsResponse"];
+                    "application/json": components["schemas"]["FactionNewsResponse"];
                 };
             };
             400: components["responses"]["Error400"];
@@ -16467,7 +16822,7 @@ export interface operations {
             query?: {
                 /**
                  * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
                  */
                 filters?: components["parameters"]["ApiFiltersIncomingOutgoing"];
                 /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
@@ -16518,7 +16873,7 @@ export interface operations {
             query?: {
                 /**
                  * @description It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives.
-                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+                 *     'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of June 2027.
                  */
                 filters?: components["parameters"]["ApiFiltersIncomingOutgoing"];
                 /** @description Field used for the sort, from & to query parameters. With `id`, from & to are ids instead of timestamps. */
@@ -16581,6 +16936,7 @@ export interface operations {
                  *      * `filters=destroyed`,
                  *      * `filters=notDestroyed,recruiting`,
                  *      * `filters=respect:>=:20000,id:<:100,notRecruiting`
+                 *      * Note: the `membersMax` filter can use an outdated member capacity for some factions, so a faction may be missing from the results even though its `members_max` matches the filter.
                  */
                 filters?: components["parameters"]["ApiFactionSearchFilter"];
                 limit?: components["parameters"]["ApiLimit100Default20"];
@@ -17356,7 +17712,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FactionHofResponse"] | components["schemas"]["FactionMembersResponse"] | components["schemas"]["FactionBasicResponse"] | components["schemas"]["FactionWarsResponse"] | components["schemas"]["NewsResponse"] | components["schemas"]["FactionHeadlinesResponse"] | components["schemas"]["RevivesResponse"] | components["schemas"]["FactionTerritoryWarsHistoryResponse"] | components["schemas"]["AttacksResponse"] | components["schemas"]["FactionBalanceResponse"] | components["schemas"]["FactionRaidWarReportResponse"] | components["schemas"]["FactionTerritoriesOwnershipResponse"] | components["schemas"]["FactionPositionsResponse"] | components["schemas"]["RevivesFullResponse"] | components["schemas"]["AttacksFullResponse"] | components["schemas"]["FactionApplicationsResponse"] | components["schemas"]["FactionOngoingChainResponse"] | components["schemas"]["FactionChainsResponse"] | components["schemas"]["FactionChainReportResponse"] | components["schemas"]["FactionCrimesResponse"] | components["schemas"]["FactionCrimeResponse"] | components["schemas"]["FactionOcHistoryResponse"] | components["schemas"]["FactionRaidsResponse"] | components["schemas"]["FactionWarfareResponse"] | components["schemas"]["FactionRankedWarReportResponse"] | components["schemas"]["FactionTerritoryWarReportResponse"] | components["schemas"]["FactionTerritoriesResponse"] | components["schemas"]["FactionUpgradesResponse"] | components["schemas"]["FactionStatsResponse"] | components["schemas"]["FactionContributorsResponse"] | components["schemas"]["FactionInventoryResponse"] | components["schemas"]["FactionCrimeExpResponse"] | components["schemas"]["FactionRacketsResponse"] | components["schemas"]["FactionRankedWarResponse"] | components["schemas"]["FactionLookupResponse"] | components["schemas"]["FactionWarfareDirtyBombsResponse"] | components["schemas"]["FactionWarfareChainsResponse"] | components["schemas"]["FactionWarfareTerritoryWarsResponse"] | components["schemas"]["FactionWarfareRaidsResponse"] | components["schemas"]["FactionWarfareRankedResponse"] | components["schemas"]["TimestampResponse"];
+                    "application/json": components["schemas"]["FactionHofResponse"] | components["schemas"]["FactionMembersResponse"] | components["schemas"]["FactionBasicResponse"] | components["schemas"]["FactionWarsResponse"] | components["schemas"]["FactionNewsResponse"] | components["schemas"]["FactionHeadlinesResponse"] | components["schemas"]["RevivesResponse"] | components["schemas"]["FactionTerritoryWarsHistoryResponse"] | components["schemas"]["AttacksResponse"] | components["schemas"]["FactionBalanceResponse"] | components["schemas"]["FactionRaidWarReportResponse"] | components["schemas"]["FactionTerritoriesOwnershipResponse"] | components["schemas"]["FactionPositionsResponse"] | components["schemas"]["RevivesFullResponse"] | components["schemas"]["AttacksFullResponse"] | components["schemas"]["FactionApplicationsResponse"] | components["schemas"]["FactionOngoingChainResponse"] | components["schemas"]["FactionChainsResponse"] | components["schemas"]["FactionChainReportResponse"] | components["schemas"]["FactionCrimesResponse"] | components["schemas"]["FactionCrimeResponse"] | components["schemas"]["FactionOcHistoryResponse"] | components["schemas"]["FactionRaidsResponse"] | components["schemas"]["FactionWarfareResponse"] | components["schemas"]["FactionRankedWarReportResponse"] | components["schemas"]["FactionTerritoryWarReportResponse"] | components["schemas"]["FactionTerritoriesResponse"] | components["schemas"]["FactionUpgradesResponse"] | components["schemas"]["FactionStatsResponse"] | components["schemas"]["FactionContributorsResponse"] | components["schemas"]["FactionInventoryResponse"] | components["schemas"]["FactionCrimeExpResponse"] | components["schemas"]["FactionRacketsResponse"] | components["schemas"]["FactionRankedWarResponse"] | components["schemas"]["FactionLookupResponse"] | components["schemas"]["FactionWarfareDirtyBombsResponse"] | components["schemas"]["FactionWarfareChainsResponse"] | components["schemas"]["FactionWarfareTerritoryWarsResponse"] | components["schemas"]["FactionWarfareRaidsResponse"] | components["schemas"]["FactionWarfareRankedResponse"] | components["schemas"]["TimestampResponse"];
                 };
             };
             400: components["responses"]["Error400"];
@@ -17469,6 +17825,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompanyEmployeesResponseBasic"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    getMyCompanyIncomeChart: {
+        parameters: {
+            query?: {
+                /** @description Period of the chart. Defaults to 'month'. */
+                cat?: components["schemas"]["CompanyIncomeChartCategoryEnum"];
+                /** @description Sorted by the greatest timestamps */
+                sort?: components["parameters"]["ApiSortDesc"];
+                /** @description Timestamp to bypass cache */
+                timestamp?: components["parameters"]["ApiTimestamp"];
+                /** @description Comment for your tool/service/bot/website to be visible in the logs. */
+                comment?: components["parameters"]["ApiComment"];
+                /** @description API key (Limited).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
+                key?: components["parameters"]["ApiKeyLimited"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyIncomeChartResponse"];
                 };
             };
             400: components["responses"]["Error400"];
@@ -17849,7 +18244,7 @@ export interface operations {
                 /** @description Legacy selection names for which you want or expect API v1 response */
                 legacy?: components["schemas"]["CompanySelectionName"][];
                 /** @description Selection category */
-                cat?: components["schemas"]["CompanyNewsCategory"];
+                cat?: components["schemas"]["CompanyNewsCategory"] | components["schemas"]["CompanyIncomeChartCategoryEnum"];
                 limit?: components["parameters"]["ApiLimit"];
                 /** @description Determines if fields include HTML or not ('Hospitalized by <a href=...>user</a>' vs 'Hospitalized by user'). */
                 striptags?: components["parameters"]["ApiStripTags"];
@@ -17873,7 +18268,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyApplicationsResponse"] | components["schemas"]["CompanyEmployeesResponse"] | components["schemas"]["CompanyEmployeesResponseBasic"] | components["schemas"]["CompanyProfileResponseMixed"] | components["schemas"]["CompanyProfileResponse"] | components["schemas"]["NewsResponse"] | components["schemas"]["CompanyStockResponse"] | components["schemas"]["CompanyLookupResponse"] | components["schemas"]["TimestampResponse"];
+                    "application/json": components["schemas"]["CompanyApplicationsResponse"] | components["schemas"]["CompanyEmployeesResponse"] | components["schemas"]["CompanyEmployeesResponseBasic"] | components["schemas"]["CompanyProfileResponseMixed"] | components["schemas"]["CompanyProfileResponse"] | components["schemas"]["NewsResponse"] | components["schemas"]["CompanyIncomeChartResponse"] | components["schemas"]["CompanyStockResponse"] | components["schemas"]["CompanyLookupResponse"] | components["schemas"]["TimestampResponse"];
                 };
             };
             400: components["responses"]["Error400"];
@@ -18781,6 +19176,8 @@ export interface operations {
     getMarketPropertiesRental: {
         parameters: {
             query?: {
+                /** @description Field the listings are sorted by, in the direction of 'sort'. With the default 'happy', listings are sorted by happy from highest to lowest, and 'sort' sets the direction of the cost per day within the same happy. */
+                sortby?: "happy" | "cost" | "cost_per_day" | "rental_period";
                 offset?: components["parameters"]["ApiOffset"];
                 limit?: components["parameters"]["ApiLimit100Default20"];
                 /** @description Sorted by the greatest timestamps */
@@ -20239,6 +20636,79 @@ export interface operations {
             503: components["responses"]["Error503"];
         };
     };
+    getTornItemBonuses: {
+        parameters: {
+            query?: {
+                /** @description Timestamp to bypass cache */
+                timestamp?: components["parameters"]["ApiTimestamp"];
+                /** @description Comment for your tool/service/bot/website to be visible in the logs. */
+                comment?: components["parameters"]["ApiComment"];
+                /** @description API key (Public).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
+                key?: components["parameters"]["ApiKeyPublic"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TornItemBonusesResponse"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    getTornItemBonusesSpecific: {
+        parameters: {
+            query?: {
+                /** @description Timestamp to bypass cache */
+                timestamp?: components["parameters"]["ApiTimestamp"];
+                /** @description Comment for your tool/service/bot/website to be visible in the logs. */
+                comment?: components["parameters"]["ApiComment"];
+                /** @description API key (Public).<br>It's not required to use this parameter when passing the API key via the Authorization header. */
+                key?: components["parameters"]["ApiKeyPublic"];
+            };
+            header?: never;
+            path: {
+                /** @description Bonus id or a list of bonus ids (comma separated) */
+                ids: components["schemas"]["ItemBonusId"][];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TornItemBonusesResponse"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
     getTornItemDetails: {
         parameters: {
             query?: {
@@ -20998,6 +21468,8 @@ export interface operations {
     getSpecificTornStock: {
         parameters: {
             query?: {
+                /** @description Period of the chart history. Defaults to 'hour'. */
+                cat?: components["schemas"]["TornStockChartCategoryEnum"];
                 /** @description Timestamp to bypass cache */
                 timestamp?: components["parameters"]["ApiTimestamp"];
                 /** @description Comment for your tool/service/bot/website to be visible in the logs. */
@@ -21199,7 +21671,7 @@ export interface operations {
                 /** @description Sorted by the greatest timestamps */
                 sort?: components["parameters"]["ApiSort"];
                 /** @description Selection category */
-                cat?: components["schemas"]["TornFactionHofCategory"] | components["schemas"]["TornHofCategory"] | components["schemas"]["TornItemCategory"];
+                cat?: components["schemas"]["TornFactionHofCategory"] | components["schemas"]["TornHofCategory"] | components["schemas"]["TornItemCategory"] | components["schemas"]["TornStockChartCategoryEnum"];
                 offset?: components["parameters"]["ApiOffsetNoDefault"];
                 /** @description Timestamp to bypass cache */
                 timestamp?: components["parameters"]["ApiTimestamp"];
@@ -21220,7 +21692,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TornSubcrimesResponse"] | components["schemas"]["TornCrimesResponse"] | components["schemas"]["TornCalendarResponse"] | components["schemas"]["TornHofResponse"] | components["schemas"]["TornFactionHofResponse"] | components["schemas"]["TornLogTypesResponse"] | components["schemas"]["TornCardsResponse"] | components["schemas"]["TornItemsResponse"] | components["schemas"]["TornRockPaperScissorsResponse"] | components["schemas"]["TornCityStatsResponse"] | components["schemas"]["TornLogCategoriesResponse"] | components["schemas"]["TornEducationResponse"] | components["schemas"]["TornMeritsResponse"] | components["schemas"]["TornOrganizedCrimeResponse"] | components["schemas"]["TornItemStatsResponse"] | components["schemas"]["TornHonorsResponse"] | components["schemas"]["TornItemDetailsResponse"] | components["schemas"]["TornEliminationTeamsResponse"] | components["schemas"]["TornCityShopsResponse"] | components["schemas"]["TornEliminationTeamPlayersResponse"] | components["schemas"]["TornMedalsResponse"] | components["schemas"]["TornBankResponse"] | components["schemas"]["TornHalloweenResponse"] | components["schemas"]["TornHeadlinesResponse"] | components["schemas"]["TornBountiesResponse"] | components["schemas"]["TornGymsResponse"] | components["schemas"]["TornPokerTablesResponse"] | components["schemas"]["TornItemAmmoResponse"] | components["schemas"]["TornProperties"] | components["schemas"]["TornFactionTreeResponse"] | components["schemas"]["AttackLogResponse"] | components["schemas"]["TornMuseumResponse"] | components["schemas"]["TornRankedWarTemplatesResponse"] | components["schemas"]["TornStockDetailedResponse"] | components["schemas"]["TornStocksResponse"] | components["schemas"]["TornTerritoriesResponse"] | components["schemas"]["TornTerritoriesNoLinksResponse"] | components["schemas"]["TornItemModsResponse"] | components["schemas"]["TornLookupResponse"] | components["schemas"]["TimestampResponse"];
+                    "application/json": components["schemas"]["TornSubcrimesResponse"] | components["schemas"]["TornCrimesResponse"] | components["schemas"]["TornCalendarResponse"] | components["schemas"]["TornHofResponse"] | components["schemas"]["TornFactionHofResponse"] | components["schemas"]["TornLogTypesResponse"] | components["schemas"]["TornCardsResponse"] | components["schemas"]["TornItemsResponse"] | components["schemas"]["TornRockPaperScissorsResponse"] | components["schemas"]["TornCityStatsResponse"] | components["schemas"]["TornLogCategoriesResponse"] | components["schemas"]["TornEducationResponse"] | components["schemas"]["TornMeritsResponse"] | components["schemas"]["TornOrganizedCrimeResponse"] | components["schemas"]["TornItemStatsResponse"] | components["schemas"]["TornHonorsResponse"] | components["schemas"]["TornItemDetailsResponse"] | components["schemas"]["TornEliminationTeamsResponse"] | components["schemas"]["TornCityShopsResponse"] | components["schemas"]["TornEliminationTeamPlayersResponse"] | components["schemas"]["TornMedalsResponse"] | components["schemas"]["TornBankResponse"] | components["schemas"]["TornHalloweenResponse"] | components["schemas"]["TornHeadlinesResponse"] | components["schemas"]["TornBountiesResponse"] | components["schemas"]["TornGymsResponse"] | components["schemas"]["TornPokerTablesResponse"] | components["schemas"]["TornItemAmmoResponse"] | components["schemas"]["TornItemBonusesResponse"] | components["schemas"]["TornProperties"] | components["schemas"]["TornFactionTreeResponse"] | components["schemas"]["AttackLogResponse"] | components["schemas"]["TornMuseumResponse"] | components["schemas"]["TornRankedWarTemplatesResponse"] | components["schemas"]["TornStockDetailedResponse"] | components["schemas"]["TornStocksResponse"] | components["schemas"]["TornTerritoriesResponse"] | components["schemas"]["TornTerritoriesNoLinksResponse"] | components["schemas"]["TornItemModsResponse"] | components["schemas"]["TornLookupResponse"] | components["schemas"]["TimestampResponse"];
                 };
             };
             400: components["responses"]["Error400"];
