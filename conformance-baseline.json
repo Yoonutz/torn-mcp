@@ -1,10 +1,5 @@
 {
-  "user/competition": [
-    "missing required field 'competition' (at (root))"
-  ],
-  "user/stocks": [
-    "wrong type at /stocks/*/bonus/increment — schema expects integer",
-    "wrong type at /stocks/*/bonus/progress — schema expects integer",
-    "wrong type at /stocks/*/bonus/frequency — schema expects integer"
+  "key/log": [
+    "wrong type at /log/*/parameters/*/value — schema expects string"
   ]
 }
