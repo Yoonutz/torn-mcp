@@ -1,6 +1,6 @@
 # Torn MCP - Roadmap
 
-Current version: **v0.12.10**. Roadmap reflects actual repo state - no drift.
+Current version: **v0.12.11**. Roadmap reflects actual repo state - no drift.
 
 | Phase                                   | Focus                                             | Effort   | Status     |
 | --------------------------------------- | ------------------------------------------------- | -------- | ---------- |
@@ -70,6 +70,7 @@ Tracks shipped fixes and open bugs. New bugs land as ⏳ Proposed; flip to ✅ w
 | Weekly conformance failed every run since v0.12.6: the key check read `basic.id`, but `/user/basic` returns the user under `profile` | ✅ Fixed | v0.12.9 | `userIdFromBasic` reads `profile.id`; gate test uses the real response shape |
 | Weekly OpenAPI sync failed since OpenAPI 6.20: `torn_user` description went over 4000 chars, and inventory `cat` became required | ✅ Fixed | v0.12.9 | Tag descriptions shorten summaries and enum lists step by step until they fit; 8 new endpoints from OpenAPI 6.23.1 synced |
 | Torn API errors came as HTTP 200; Torn now sends real 4xx/5xx when asked (default from 1 Jun 2027) | ✅ Fixed | v0.12.10 | Every Torn call sends `X-Http-Status-Codes: true`; retry reads the Torn error code first, so error 5 as HTTP 429 is not retried |
+| Conformance skipped 5 endpoints it could test (ochistory, itemhistory, itemstats, property, elimination) | ✅ Fixed | v0.12.11 | Seeds for the 4 id endpoints; off-season `torn/elimination` documented; `torn/itemstats` live envelope is `itemstats`, not the spec's `itemdetails` (baseline + discovery override) |
 | `picomatch` <= 4.0.7 (high, dev only via vitest) | ⏳ Proposed | - | No patched release exists yet; bump when one ships |
 
 ## ✨ Features

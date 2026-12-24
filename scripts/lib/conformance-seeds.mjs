@@ -16,7 +16,16 @@ export const SEEDS = {
   // itemdetails needs a specific item UID (instance), not the item type id; pull
   // one from a live auction-house listing's nested item.uid.
   "torn/itemdetails": { kind: "list", source: "market/auctionhouse", field: "item.uid" },
+  // itemstats takes item UIDs too (comma list, max 25); one UID is a valid list.
+  "torn/itemstats": { kind: "list", source: "market/auctionhouse", field: "item.uid" },
+  // itemhistory keys off an item TYPE id, like itemmarket.
+  "market/itemhistory": { kind: "item" },
+  // property/{id}/property needs a property id the key can see: one it owns.
+  "property/property": { kind: "list", source: "user/properties" },
   "faction/crime": { kind: "list", source: "faction/crimes" },
+  // ochistory needs an organized-crime id of the key's own faction, not the
+  // faction id (that gave Torn error 7, "Incorrect ID-entity relation").
+  "faction/ochistory": { kind: "list", source: "faction/crimes" },
   "faction/raidreport": { kind: "list", source: "faction/raids" },
   "faction/rankedwarreport": { kind: "list", source: "faction/rankedwars" },
   "faction/territorywarreport": { kind: "list", source: "faction/territorywars" },
@@ -61,6 +70,7 @@ export const PARAM_OVERRIDES = {
 export const DOCUMENTED_SKIPS = {
   "user/trade": "transient — tested when an active trade exists, quietly skipped when there are none",
   "torn/eliminationteam": "seasonal elimination event; team id rejected off-season (Torn 'Incorrect ID')",
+  "torn/elimination": "seasonal elimination event; off-season Torn answers error 33 'No competition available'",
   "company/snapshot": "returns CSV, not JSON — outside schema scope",
   "faction/snapshot": "returns CSV, not JSON — outside schema scope",
   "user/snapshot": "returns CSV, not JSON — outside schema scope",

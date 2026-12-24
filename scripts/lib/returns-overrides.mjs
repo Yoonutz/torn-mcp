@@ -40,6 +40,12 @@ export const RETURNS_OVERRIDES = {
       },
     ],
   },
+  "torn/itemstats": {
+    note: "Spec names the envelope 'itemdetails'; the live response uses 'itemstats'.",
+    returns: [
+      { name: "itemstats", type: "array", fields: ["id", "uid", "name", "type", "sub_type", "stats"] },
+    ],
+  },
   "user/enlistedcars": {
     note: "Spec lists 'name'; the live item uses 'car_name' and 'car_item_name'.",
     returns: [

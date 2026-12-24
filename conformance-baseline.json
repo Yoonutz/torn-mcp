@@ -1,5 +1,8 @@
 {
   "key/log": [
     "wrong type at /log/*/parameters/*/value — schema expects string"
+  ],
+  "torn/itemstats": [
+    "missing required field 'itemdetails' (at (root))"
   ]
 }
