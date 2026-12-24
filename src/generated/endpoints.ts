@@ -10784,7 +10784,7 @@ export const ENDPOINTS = {
       ],
       "returns": [
         {
-          "name": "itemdetails",
+          "name": "itemstats",
           "type": "array",
           "fields": [
             "id",
@@ -10801,7 +10801,8 @@ export const ENDPOINTS = {
         "name": "ids",
         "type": "array<integer>",
         "description": "Item uid or a list of item uids (comma separated), 25 uids maximum"
-      }
+      },
+      "returnsNote": "Spec names the envelope 'itemdetails'; the live response uses 'itemstats'."
     },
     "items": {
       "requiresId": false,
